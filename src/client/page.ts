@@ -3,6 +3,16 @@
  * was logged in when it was left. Such a page is never used again: it is loaded afresh.
  */
 
+const returned = new Set<() => void>();
+
+/** Called when the app comes back into view and the same person is still logged in. */
+export function onReturn(listener: () => void): () => void {
+  returned.add(listener);
+  return () => void returned.delete(listener);
+}
+
+export const announceReturn = () => returned.forEach((listener) => listener());
+
 /** An object so tests can stand in for the reload, which jsdom cannot do. */
 export const page = { reload: () => window.location.reload() };
 

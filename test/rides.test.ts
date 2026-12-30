@@ -172,11 +172,84 @@ describe('create and read', () => {
     await addExpense(f.member, newer, [f.member.id], { amountCentavos: 7 });
     const { json } = await as(f.member, 'GET', '/api/rides');
     expect(json.rides.map((r: { id: number }) => r.id)).toEqual([newer, f.rideId, older]);
-    expect(json.rides[1]).toEqual({ id: f.rideId, name: 'Tagaytay', date: '2026-12-20', status: 'open', totalCentavos: 151, myShareCentavos: 50 });
+    expect(json.rides[1]).toEqual({ id: f.rideId, name: 'Tagaytay', date: '2026-12-20', status: 'open', totalCentavos: 151, myShareCentavos: 50, payerId: f.payer.id, payerName: 'Name payer', payerUsername: 'payer' });
     expect(json.myTotalCentavos).toBe(57);
     const none = (await as(f.author, 'GET', '/api/rides')).json;
     expect(none.rides).toHaveLength(1);
     expect(none.myTotalCentavos).toBe(0);
+  });
+});
+
+describe('payer in the rides list', () => {
+  const list = async (user: User) => (await as(user, 'GET', '/api/rides')).json;
+  const newRide = async (user: User, name: string, date: string, payerId: number, memberIds: number[] = []) =>
+    (await as(user, 'POST', '/api/rides', { clientId: newClientId(), name, date, payerId, memberIds })).json.id as number;
+  const payerOf = (id: number, username: string) => ({ payerId: id, payerName: `Name ${username}`, payerUsername: username });
+
+  it('gives each ride its own payer, including the caller, and no other user data', async () => {
+    const f = await makeRide();
+    const mine = await newRide(f.member, 'Mine', '2026-12-20', f.member.id);
+    const theirs = await newRide(f.author, 'Theirs', '2026-12-20', f.author.id, [f.member.id]);
+    const { rides } = await list(f.member);
+    const base = { date: '2026-12-20', status: 'open', totalCentavos: 0, myShareCentavos: 0 };
+    // Same ride date: newest id first, one row per ride.
+    expect(rides).toEqual([
+      { id: theirs, name: 'Theirs', ...base, ...payerOf(f.author.id, 'author') },
+      { id: mine, name: 'Mine', ...base, ...payerOf(f.member.id, 'member') },
+      { id: f.rideId, name: 'Tagaytay', ...base, ...payerOf(f.payer.id, 'payer') },
+    ]);
+  });
+
+  it('shows a new payer at once, and keeps the fields on a closed ride', async () => {
+    const f = await makeRide();
+    await as(f.payer, 'PATCH', `/api/rides/${f.rideId}`, { payerId: f.member.id });
+    expect((await list(f.creator)).rides[0]).toMatchObject(payerOf(f.member.id, 'member'));
+    await as(f.member, 'PATCH', `/api/rides/${f.rideId}`, { status: 'closed' });
+    expect((await list(f.creator)).rides[0]).toMatchObject({ status: 'closed', ...payerOf(f.member.id, 'member') });
+  });
+
+  it('hides the ride and its payer from non-members and removed members', async () => {
+    const f = await makeRide();
+    await addExpense(f.payer, f.rideId, [f.payer.id], { amountCentavos: 100 });
+    const empty = { rides: [], myTotalCentavos: 0 };
+    expect(await list(f.outsider)).toEqual(empty);
+    expect(await list(f.admin)).toEqual(empty);
+    expect((await list(f.member)).rides).toHaveLength(1);
+    expect((await as(f.creator, 'PUT', `/api/rides/${f.rideId}/members`, { memberIds: [f.author.id] })).status).toBe(200);
+    expect(await list(f.member)).toEqual(empty);
+  });
+
+  // The payer's row shows total - myShare: it must be exactly what the others' shares add up to.
+  it('keeps total minus my share equal to the shares of the others, in whole centavos', async () => {
+    const f = await makeRide();
+    const three = [f.payer.id, f.member.id, f.author.id];
+    await addExpense(f.payer, f.rideId, three, { amountCentavos: 10_000 });
+    await addExpense(f.member, f.rideId, [f.member.id, f.author.id], { amountCentavos: 1 });
+    await addExpense(f.author, f.rideId, [f.payer.id], { amountCentavos: 99 });
+    await addExpense(f.payer, f.rideId, three, { amountCentavos: 100_000_000 });
+    const detail = (await as(f.payer, 'GET', `/api/rides/${f.rideId}`)).json;
+    for (const user of [f.payer, f.member, f.author, f.creator]) {
+      const [row] = (await list(user)).rides;
+      const others = (detail.members as { userId: number; totalCentavos: number }[])
+        .filter((m) => m.userId !== user.id)
+        .reduce((sum, m) => sum + m.totalCentavos, 0);
+      expect(row.totalCentavos).toBe(100_010_100);
+      expect(row.totalCentavos - row.myShareCentavos).toBe(others);
+      expect(Number.isInteger(row.myShareCentavos)).toBe(true);
+    }
+    // A member in no split owes nothing and is still shown the payer.
+    expect((await list(f.creator)).rides[0]).toMatchObject({ myShareCentavos: 0, ...payerOf(f.payer.id, 'payer') });
+  });
+
+  it('tells apart payers with the same display name by username', async () => {
+    const f = await makeRide();
+    await env.DB.prepare("UPDATE users SET display_name = 'Jun' WHERE id IN (?, ?)").bind(f.payer.id, f.author.id).run();
+    await newRide(f.member, 'Other', '2026-12-25', f.author.id, [f.creator.id]);
+    const { rides } = await list(f.member);
+    expect(rides.map((r: { payerName: string; payerUsername: string }) => [r.payerName, r.payerUsername])).toEqual([
+      ['Jun', 'author'],
+      ['Jun', 'payer'],
+    ]);
   });
 });
 

@@ -1,7 +1,8 @@
 /** Invite and reset links. Only the admin gets here. */
 import { type FormEvent, useState } from 'react';
 import { api, ApiError, type Link, type Person } from '../api';
-import { BackLink, ErrorText, focusField, LinkBox, LoadError, Loading, PageHeading, SaveButton } from '../components/ui';
+import { Page, TabBar } from '../components/chrome';
+import { ErrorText, focusField, LinkBox, LoadError, Loading, PageHeading, SaveButton } from '../components/ui';
 import { useApp } from '../context';
 import { useDraft, useSave, useUsers } from '../hooks';
 import { saveMessage } from '../messages';
@@ -9,9 +10,17 @@ import { fullName } from './ride-common';
 
 export function Admin() {
   const users = useUsers();
-  if (users.error) return <LoadError heading="Page" what="page na ito" onRetry={users.retry} />;
-  if (!users.data) return <Loading heading="Loading" />;
-  return <Links users={users.data} onPickUser={users.refresh} />;
+  return (
+    <Page back={{ to: '/account', label: 'Account' }} dock={<TabBar section="account" />}>
+      {users.error ? (
+        <LoadError heading="Page" what="page na ito" onRetry={users.retry} />
+      ) : users.data ? (
+        <Links users={users.data} onPickUser={users.refresh} />
+      ) : (
+        <Loading heading="Loading" />
+      )}
+    </Page>
+  );
 }
 
 function Links({ users, onPickUser }: { users: Person[]; onPickUser: () => void }) {
@@ -61,8 +70,7 @@ function Links({ users, onPickUser }: { users: Person[]; onPickUser: () => void 
   };
 
   return (
-    <div className="stack">
-      <BackLink to="/rides">Rides</BackLink>
+    <>
       <PageHeading title="Invites and resets" />
       <section className="section">
         <h2>Invite a new member</h2>
@@ -111,6 +119,6 @@ function Links({ users, onPickUser }: { users: Person[]; onPickUser: () => void 
           />
         )}
       </section>
-    </div>
+    </>
   );
 }

@@ -1,12 +1,16 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, isSessionEnded, type User } from './api';
+import { Page } from './components/chrome';
 import { ConfirmDialog, type PendingConfirm } from './components/ConfirmDialog';
-import { AppLink, ErrorText, LoadError, Loading, NotFound, SaveButton } from './components/ui';
+import { LoadError, Loading, NotFound } from './components/ui';
 import { AppContext, type AppState, type Conflict, type Draft } from './context';
 import { MSG } from './messages';
-import { reloadRestoredPages } from './page';
+import { useOnline } from './online';
+import { announceReturn, reloadRestoredPages } from './page';
 import { navigate, openedPage, screenOf, useHash, usePath } from './router';
+import { Account } from './screens/Account';
 import { Admin } from './screens/Admin';
+import { Install } from './screens/Install';
 import { Register, ResetPassword, tokenFrom } from './screens/Links';
 import { Login } from './screens/Login';
 import { NewRide } from './screens/NewRide';
@@ -15,7 +19,7 @@ import { Rides } from './screens/Rides';
 import { Recover, Setup } from './screens/Setup';
 import { ClosedWhileSaving, SessionExpired } from './screens/Status';
 
-const PUBLIC = new Set(['/login', '/register', '/reset', '/setup', '/recover', '/session-expired']);
+const PUBLIC = new Set(['/login', '/register', '/reset', '/setup', '/recover', '/session-expired', '/install']);
 
 const isId = (text: string | undefined): text is string => !!text && /^[1-9]\d{0,14}$/.test(text);
 
@@ -35,6 +39,7 @@ function rideView(section: string | undefined, id: string | undefined, extra: bo
 function privateScreen(path: string, user: User): ReactNode {
   if (path === '/rides') return <Rides />;
   if (path === '/new') return <NewRide />;
+  if (path === '/account') return <Account />;
   if (path === '/admin') return user.isAdmin ? <Admin /> : <NotFound />;
   if (path === '/closed-while-saving') return <ClosedWhileSaving />;
   const [root, rideId, section, id, ...rest] = path.slice(1).split('/');
@@ -50,33 +55,8 @@ function publicScreen(path: string, token: string): ReactNode {
   if (path === '/setup') return <Setup />;
   if (path === '/recover') return <Recover />;
   if (path === '/session-expired') return <SessionExpired />;
+  if (path === '/install') return <Install />;
   return <Login />;
-}
-
-function AppBar({ user, onLogOut, busy, error }: { user: User; onLogOut: () => void; busy: boolean; error: string }) {
-  return (
-    <header className="appbar">
-      <AppLink to="/rides" className="brand">
-        Hatian
-      </AppLink>
-      {user.isAdmin && (
-        <AppLink to="/admin" className="link">
-          Invites and resets
-        </AppLink>
-      )}
-      <div className="account">
-        <span className="name">
-          {user.displayName}
-          <br />
-          <span className="muted">@{user.username}</span>
-        </span>
-        <SaveButton type="button" className="btn plain" busy={busy} busyLabel="Logging out…" onClick={onLogOut}>
-          Log out
-        </SaveButton>
-      </div>
-      <ErrorText>{error}</ErrorText>
-    </header>
-  );
 }
 
 export function App() {
@@ -95,6 +75,7 @@ export function App() {
   const [spoken, setSpoken] = useState('');
   const [pending, setPending] = useState<PendingConfirm | null>(null);
   const [logOut, setLogOut] = useState({ busy: false, error: '' });
+  const logOutBusy = useRef(false);
   const draft = useRef<Draft | null>(null);
   const conflict = useRef<Conflict | null>(null);
   const loginName = useRef('');
@@ -103,6 +84,8 @@ export function App() {
   const returnTo = useRef(PUBLIC.has(screenOf(opened)) || opened === '/closed-while-saving' ? '' : opened);
   const accountCheck = useRef<Promise<boolean> | null>(null);
   const speak = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const online = useOnline();
+  const wasOnline = useRef(true);
 
   const loadUser = useCallback(() => {
     setUserError(false);
@@ -127,6 +110,13 @@ export function App() {
     setSpoken('');
     speak.current = setTimeout(() => setSpoken(text), 60);
   }, []);
+
+  // Said once, when the signal changes. The bar itself is silent, or every screen would repeat it.
+  useEffect(() => {
+    if (online === wasOnline.current) return;
+    wasOnline.current = online;
+    announce(online ? 'May signal na ulit.' : 'Wala kang signal.');
+  }, [online, announce]);
 
   const setFlash = useCallback((text: string, at: string = window.location.pathname, tone?: 'alert') => {
     setFlashState({ text, tone, path: screenOf(at) });
@@ -209,6 +199,8 @@ export function App() {
         .me()
         .then(
           (me) => {
+            // Still the same person: the figures on screen can be read again.
+            if (userRef.current === before && me.id === before.id) announceReturn();
             if (userRef.current !== before || me.id === before.id) return true;
             draft.current = null;
             conflict.current = null;
@@ -238,10 +230,12 @@ export function App() {
     };
   }, [announce, setFlash]);
 
-  const onLogOut = () => {
-    if (logOut.busy) return;
+  const onLogOut = useCallback(() => {
+    if (logOutBusy.current) return;
+    logOutBusy.current = true;
     setLogOut({ busy: true, error: '' });
     const leave = () => {
+      logOutBusy.current = false;
       draft.current = null;
       setLogOut({ busy: false, error: '' });
       signOut('/login', 'Naka-log out ka na.');
@@ -249,9 +243,12 @@ export function App() {
     // Only say "logged out" once the server agrees: otherwise a reload would still be logged in.
     api.logout().then(leave, (error) => {
       if (error instanceof ApiError && error.status === 401) leave();
-      else setLogOut({ busy: false, error: MSG.logOut });
+      else {
+        logOutBusy.current = false;
+        setLogOut({ busy: false, error: MSG.logOut });
+      }
     });
-  };
+  }, [signOut]);
 
   // "/" is the ride list; private addresses need a login.
   const redirect = path === '/' ? '/rides' : !isPublic && user === null ? '/login' : '';
@@ -277,30 +274,46 @@ export function App() {
       flash,
       setFlash,
       announce,
+      logOut: onLogOut,
+      loggingOut: logOut.busy,
+      logOutError: logOut.error,
       confirm,
       sameAccount,
       draft,
       conflict,
       loginName,
     }),
-    [user, flash, signIn, signOut, endSession, setFlash, announce, confirm, sameAccount],
+    [user, flash, logOut, signIn, signOut, endSession, setFlash, announce, onLogOut, confirm, sameAccount],
   );
 
   // A private address with nobody known yet: still asking, or about to be sent to log in.
   const booting = !isPublic && !user;
 
-  let body: ReactNode = null;
-  if (isPublic) body = <div key={path}>{publicScreen(path, tokenFrom(hash))}</div>;
-  else if (userError && user === undefined) body = <LoadError heading="Page" what="page na ito" onRetry={loadUser} back={false} />;
-  else if (!user) body = <Loading heading="Loading" />;
-  else if (!redirect) body = <div key={`${user.id}:${screenOf(path)}`}>{privateScreen(path, user)}</div>;
+  // Each screen brings its own main and bars. The key replaces the whole of one with the next, so
+  // the boot screen is never pushed down by the bars of the page that follows it.
+  let screen: { key: string; body: ReactNode } | null = null;
+  // Open to everyone, but drawn with the bars of whoever is logged in, so it waits to know.
+  if (path === '/install' && user === undefined && !userError) {
+    screen = { key: 'boot', body: <Page><Loading heading="Loading" /></Page> };
+  } else if (isPublic) {
+    screen = { key: path, body: publicScreen(path, tokenFrom(hash)) };
+  } else if (booting) {
+    // Nobody is known yet, so there are no bars.
+    const failed = userError && user === undefined;
+    const body = failed ? <LoadError heading="Page" what="page na ito" onRetry={loadUser} /> : <Loading heading="Loading" />;
+    screen = { key: 'boot', body: <Page>{body}</Page> };
+  } else if (user && !redirect) {
+    screen = { key: `${user.id}:${screenOf(path)}`, body: privateScreen(path, user) };
+  }
 
   return (
     <AppContext.Provider value={state}>
       <div className="shell">
-        {!isPublic && user && <AppBar user={user} onLogOut={onLogOut} busy={logOut.busy} error={logOut.error} />}
-        {/* The boot screen is its own element: it is replaced by the page, never pushed down by the header. */}
-        <main key={booting ? 'boot' : 'page'}>{body}</main>
+        {screen && (
+          <div className="screen" key={screen.key}>
+            {screen.body}
+          </div>
+        )}
       </div>
       <ConfirmDialog pending={pending} />
       <div className="sr" role="status" id="live">

@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { api, ApiError, type Member, type Person } from '../api';
-import { BackLink, ErrorText, Flash, LoadError, Loading, PageHeading, SaveButton } from '../components/ui';
+import { Page, RideDock } from '../components/chrome';
+import { ErrorText, Flash, LoadError, Loading, PageHeading, SaveButton } from '../components/ui';
 import { useApp } from '../context';
 import { isRefusal, useDraft, useSave, useUsers } from '../hooks';
 import { MSG, saveMessage } from '../messages';
@@ -19,9 +20,18 @@ export function MembersScreen(props: RideProps) {
 
 function MembersEditor(props: RideProps) {
   const users = useUsers();
-  if (users.error) return <LoadError heading="Ride" what="ride na ito" onRetry={users.retry} />;
-  if (!users.data) return <Loading heading="Ride" />;
-  return <MembersList {...props} users={users.data} />;
+  const { ride } = props.data;
+  return (
+    <Page back={{ to: `/ride/${ride.id}`, label: ride.name }} dock={<RideDock ride={ride} />}>
+      {users.error ? (
+        <LoadError heading="Ride" what="ride na ito" onRetry={users.retry} />
+      ) : users.data ? (
+        <MembersList {...props} users={users.data} />
+      ) : (
+        <Loading heading="Ride" />
+      )}
+    </Page>
+  );
 }
 
 function MembersList({ data, reload, refuse, start, users }: RideProps & { users: Person[] }) {
@@ -107,8 +117,7 @@ function MembersList({ data, reload, refuse, start, users }: RideProps & { users
   };
 
   return (
-    <div className="stack">
-      <BackLink to={`/ride/${ride.id}`}>{ride.name}</BackLink>
+    <>
       <PageHeading title="Members" />
       <Flash />
       <div className="tight">
@@ -185,6 +194,6 @@ function MembersList({ data, reload, refuse, start, users }: RideProps & { users
           <p>Nasa ride na ang lahat sa group.</p>
         )}
       </section>
-    </div>
+    </>
   );
 }

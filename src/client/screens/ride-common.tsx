@@ -1,11 +1,13 @@
 /** Pieces every screen inside one ride shares. */
 import { useState } from 'react';
 import { api, type Expense, type Member, type RideDetail } from '../api';
+import { Page, RideDock } from '../components/chrome';
 import { Icon } from '../components/Icon';
-import { BackLink, ErrorText, PageHeading, SaveButton } from '../components/ui';
+import { ErrorText, PageHeading, SaveButton } from '../components/ui';
 import { useApp } from '../context';
 import { isRefusal, type Resource, useSave } from '../hooks';
 import { CATEGORIES, saveMessage } from '../messages';
+import { peso } from '../money';
 import { focusHeading } from '../router';
 
 export interface RideProps {
@@ -32,6 +34,12 @@ export const namesOf = (members: Member[], ids: number[]) =>
     .filter((member) => member !== undefined)
     .map(fullName)
     .join(', ');
+
+/** The amount on the sign. From six figures of pesos it is set smaller, to stay on one line. */
+export function LeadAmount({ centavos }: { centavos: number }) {
+  const text = peso(centavos);
+  return <dd className={text.length > 10 ? 'long' : undefined}>{text}</dd>;
+}
 
 export function ClosedNotice({ data, reload, refuse, start }: RideProps) {
   const { setFlash, announce } = useApp();
@@ -81,10 +89,9 @@ export function ClosedNotice({ data, reload, refuse, start }: RideProps) {
 export function Blocked({ heading, reason, ...props }: RideProps & { heading: string; reason: string }) {
   const { ride } = props.data;
   return (
-    <div className="stack">
-      <BackLink to={`/ride/${ride.id}`}>{ride.name}</BackLink>
+    <Page back={{ to: `/ride/${ride.id}`, label: ride.name }} dock={<RideDock ride={ride} />}>
       <PageHeading title={heading} />
       {ride.status === 'closed' ? <ClosedNotice {...props} /> : <p>{reason}</p>}
-    </div>
+    </Page>
   );
 }

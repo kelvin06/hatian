@@ -3,13 +3,19 @@ import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { page } from '../../src/client/page';
 import { openedPage } from '../../src/client/router';
-import { button, FakeApi, PEOPLE, field, heading, openApp, refuse, reply, userOf } from './fake-api';
+import { back, button, FakeApi, PEOPLE, field, heading, openApp, refuse, reply, tab, userOf } from './fake-api';
 
 async function logInAs(user: UserEvent, name: string) {
   await heading('Log in');
   await user.type(field('Username'), name);
   await user.type(field('Password'), 'sample-pass');
   await user.click(button('Log in'));
+}
+
+async function logOut(user: UserEvent) {
+  await user.click(tab('Account'));
+  await heading('Account');
+  await user.click(button('Log out'));
 }
 
 async function expireWhileSaving(api: FakeApi, user: UserEvent) {
@@ -52,7 +58,7 @@ describe('log in and out', () => {
   it('leaves nothing private behind after log out', async () => {
     const { user } = openApp('/rides');
     await screen.findByText('Baler overnight');
-    await user.click(button('Log out'));
+    await logOut(user);
     await heading('Log in');
     expect(screen.getByText('Naka-log out ka na.', { selector: '.notice p' })).toBeTruthy();
     expect(screen.queryByText('Andoy Reyes')).toBeNull();
@@ -89,9 +95,9 @@ describe('log in and out', () => {
     api.override = (call) => (call.path === '/logout' ? Promise.reject(new TypeError('offline')) : undefined);
     const { user } = openApp('/rides', api);
     await heading('Rides');
-    await user.click(button('Log out'));
+    await logOut(user);
     await screen.findByText("Hindi ka pa naka-log out. Check your connection, then try ulit.");
-    expect(location.pathname).toBe('/rides');
+    expect(location.pathname).toBe('/account');
   });
 });
 
@@ -189,7 +195,9 @@ describe('returning to the page asked for', () => {
     const { user } = openApp('/ride/1', loggedOut());
     await logInAs(user, 'Andoy');
     await heading('Baler overnight');
-    await user.click(button('Log out'));
+    await user.click(back('Rides'));
+    await heading('Rides');
+    await logOut(user);
     await heading('Log in');
     goTo('/ride/1');
     await heading('Log in');
@@ -201,7 +209,7 @@ describe('returning to the page asked for', () => {
   it('is not kept for someone who opened the app logged in', async () => {
     const { user } = openApp('/new');
     await heading('New ride');
-    await user.click(button('Log out'));
+    await logOut(user);
     await logInAs(user, 'bea_s');
     await heading('Rides');
   });
@@ -249,9 +257,13 @@ describe('another tab logging in as someone else', () => {
     // Something was lost, so not the icon of a success.
     const icon = notice.closest('.notice')!.querySelector('svg')!;
     expect(icon.querySelector('circle')).not.toBeNull();
-    expect(document.querySelector('header')!.textContent).toContain('Bea Santos');
-    expect(document.querySelector('header')!.textContent).not.toContain('Andoy');
     expect(api.sent('POST', '/rides/1/expenses')).toHaveLength(0);
+    // The account that is now logged in is the one shown.
+    await user.click(tab('Account'));
+    await heading('Account');
+    const shown = document.querySelector('main')!.textContent;
+    expect(shown).toContain('Bea Santos');
+    expect(shown).not.toContain('Andoy');
   });
 
   it('does not send a save pressed while the account is still being checked', async () => {
@@ -294,17 +306,18 @@ describe('another tab logging in as someone else', () => {
 });
 
 describe('while asking who is logged in', () => {
-  // A header that appears or grows above content already on screen makes the page jump.
+  // A bar that appears or grows around content already on screen makes the page jump.
   it.each([
     ['the admin', 1],
     ['a member', 2],
-  ])('paints no header until the answer, then mounts %s\'s page whole', async (_who, id) => {
+  ])('paints no header or bar until the answer, then mounts %s\'s page whole', async (_who, id) => {
     const api = new FakeApi();
     let answer = () => {};
     api.override = (call) =>
       call.path === '/me' ? new Promise<Response>((done) => (answer = () => done(reply(userOf(id))))) : undefined;
     openApp('/rides', api);
     expect(document.querySelector('header')).toBeNull();
+    expect(screen.queryByRole('navigation')).toBeNull();
     const boot = document.querySelector('main')!;
     expect(boot.textContent).toContain('Loading');
 
@@ -312,7 +325,8 @@ describe('while asking who is logged in', () => {
     await screen.findByText('Baler overnight');
     // A different element: the boot screen is removed, not pushed down.
     expect(boot.isConnected).toBe(false);
-    expect(document.querySelector('header')!.textContent).toContain('Log out');
+    expect(document.querySelector('header')!.textContent).toBe('Hatian');
+    expect(screen.getByRole('navigation', { name: 'Main' }).textContent).toBe('RidesNew rideAccount');
   });
 
   it('paints no header for a logged-out visitor on a private address', async () => {
@@ -323,6 +337,7 @@ describe('while asking who is logged in', () => {
     expect(document.querySelector('header')).toBeNull();
     await heading('Log in');
     expect(document.querySelector('header')).toBeNull();
+    expect(screen.queryByRole('navigation')).toBeNull();
     expect(boot.isConnected).toBe(false);
   });
 });
@@ -406,8 +421,8 @@ describe('links from the admin', () => {
     await user.selectOptions(field('Member'), '2');
     await user.click(button('Create reset link'));
     await screen.findByLabelText('Reset link for Bea Santos (@bea_s)');
-    await user.click(screen.getByRole('link', { name: 'Rides' }));
-    await heading('Rides');
+    await user.click(back('Account'));
+    await heading('Account');
     await user.click(screen.getByRole('link', { name: 'Invites and resets' }));
     await heading('Invites and resets');
     expect(screen.queryByLabelText('Invite link')).toBeNull();

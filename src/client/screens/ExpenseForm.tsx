@@ -2,8 +2,9 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { splitAmount } from '../../worker/split';
 import { api, ApiError, type Category, type Expense, type ExpenseInput } from '../api';
+import { Page } from '../components/chrome';
 import { Icon } from '../components/Icon';
-import { BackLink, ErrorText, focusField, NotFound, PageHeading, SaveButton } from '../components/ui';
+import { ErrorText, focusField, NotFound, PageHeading, SaveButton } from '../components/ui';
 import { useApp } from '../context';
 import { isRefusal, newClientId, sameIds, useDraft, useSave } from '../hooks';
 import { CATEGORIES, MSG, saveMessage } from '../messages';
@@ -172,8 +173,7 @@ function ExpenseForm({ data, reload, refuse, start, expense }: RideProps & { exp
   const membersError = picked.length ? errors.members : MSG.members;
 
   return (
-    <div className="stack">
-      <BackLink to={`/ride/${ride.id}`}>{ride.name}</BackLink>
+    <Page back={{ to: `/ride/${ride.id}`, label: ride.name }} fill>
       <PageHeading title={expense ? 'Edit expense' : 'Add expense'} />
       <form className="form" noValidate onSubmit={submit}>
         <div className="field">
@@ -270,6 +270,6 @@ function ExpenseForm({ data, reload, refuse, start, expense }: RideProps & { exp
           </SaveButton>
         </div>
       </form>
-    </div>
+    </Page>
   );
 }

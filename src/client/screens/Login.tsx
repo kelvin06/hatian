@@ -3,6 +3,7 @@ import { api, ApiError } from '../api';
 import { AppLink, AuthShell, ErrorText, Field, Flash, focusField, PageHeading, PasswordField, SaveButton } from '../components/ui';
 import { useApp } from '../context';
 import { useSave } from '../hooks';
+import { useInstalled } from '../install';
 import { MSG, saveMessage } from '../messages';
 
 export function Login() {
@@ -12,6 +13,7 @@ export function Login() {
   const [errors, setErrors] = useState<{ username?: string; password?: string; form?: string }>({});
   const [setupOpen, setSetupOpen] = useState(false);
   const { busy, run } = useSave();
+  const installed = useInstalled();
 
   useEffect(() => {
     loginName.current = '';
@@ -85,6 +87,11 @@ export function Login() {
           <AppLink to="/recover" className="link">
             Password recovery (admin lang)
           </AppLink>
+          {!installed && (
+            <AppLink to="/install" className="link">
+              I-install sa phone
+            </AppLink>
+          )}
           {setupOpen && (
             <AppLink to="/setup" className="link">
               I-setup ang unang account

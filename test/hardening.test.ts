@@ -239,7 +239,10 @@ describe('security headers', () => {
 
   it('have the same values for the static files', () => {
     const lines = staticHeaders.split(/\r?\n/).filter((line) => line && !line.startsWith('#'));
-    expect(lines).toEqual(['/*', ...expected.map(([name, value]) => `  ${name}: ${value}`)]);
+    const service = lines.indexOf('/sw.js');
+    expect(lines.slice(0, service)).toEqual(['/*', ...expected.map(([name, value]) => `  ${name}: ${value}`)]);
+    // The only other rule is about caching the service worker: it changes no security header.
+    expect(lines.slice(service)).toEqual(['/sw.js', '  Cache-Control: no-cache']);
   });
 });
 

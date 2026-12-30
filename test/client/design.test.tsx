@@ -65,7 +65,7 @@ describe('the ride list', () => {
       call.path === '/rides'
         ? new Response(
             JSON.stringify({
-              rides: [{ id: 1, name: 'Baler overnight', date: '2026-12-19', status: 'open', totalCentavos: 500_000, myShareCentavos: 133_333 }],
+              rides: [{ id: 1, name: 'Baler overnight', date: '2026-12-19', status: 'open', totalCentavos: 500_000, myShareCentavos: 133_333, payerId: 1, payerName: 'Andoy Reyes', payerUsername: 'Andoy' }],
               myTotalCentavos: 133_333,
             }),
             { headers: { 'Content-Type': 'application/json' } },
