@@ -11,8 +11,8 @@
     {
       "binding": "DB",
       "database_name": "hatian",
-      // Placeholder for local use. Replace with the real id when the remote database is created.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // The remote D1 database "hatian".
+      "database_id": "955bd294-133f-43a2-8dce-8807d7680dc6",
       "migrations_dir": "migrations"
     }
   ]
