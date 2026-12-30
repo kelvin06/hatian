@@ -95,12 +95,12 @@ export class FakeApi {
     if (key === 'GET /status') return reply({ setupAvailable: false });
     if (key === 'POST /login') {
       const person = PEOPLE.find((p) => p.username.toLowerCase() === body.username.toLowerCase());
-      if (!person || body.password !== 'sample-pass') return refuse(401, 'bad_credentials', 'Wrong username or password.');
+      if (!person || body.password !== 'sample-pass') return refuse(401, 'bad_credentials', 'Mali ang username o password.');
       this.me = person.id;
       return reply(userOf(person.id));
     }
     if (this.me === null) return refuse(401, 'unauthorized', 'Please log in.');
-    const closed = () => refuse(409, 'ride_closed', 'This ride is closed.');
+    const closed = () => refuse(409, 'ride_closed', 'Closed na ang ride na ito.');
     switch (key) {
       case 'GET /me':
         return reply(userOf(this.me));
@@ -131,7 +131,7 @@ export class FakeApi {
         return reply(this.detail());
       case 'PATCH /rides/:id':
         if (this.ride.status === 'closed' && body.status !== 'open') return closed();
-        if (body.payerId !== undefined && this.me !== this.ride.payerId) return refuse(403, 'forbidden', "You're not allowed to do that.");
+        if (body.payerId !== undefined && this.me !== this.ride.payerId) return refuse(403, 'forbidden', "Hindi mo ito puwedeng gawin.");
         Object.assign(this.ride, body);
         return reply(this.ride);
       case 'DELETE /rides/:id':
@@ -141,7 +141,7 @@ export class FakeApi {
         if (this.ride.status === 'closed') return closed();
         const wanted: number[] = body.memberIds;
         const keep = [this.ride.createdBy, this.ride.payerId];
-        if (new Set([...wanted, ...keep]).size > 50) return refuse(400, 'validation', 'A ride can have at most 50 members.');
+        if (new Set([...wanted, ...keep]).size > 50) return refuse(400, 'validation', 'Hanggang 50 members lang ang isang ride.');
         this.memberIds = [
           ...this.memberIds.filter((id) => wanted.includes(id) || keep.includes(id)),
           ...wanted.filter((id) => !this.memberIds.includes(id)),

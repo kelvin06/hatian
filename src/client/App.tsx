@@ -70,7 +70,7 @@ function AppBar({ user, onLogOut, busy, error }: { user: User; onLogOut: () => v
           <br />
           <span className="muted">@{user.username}</span>
         </span>
-        <SaveButton type="button" busy={busy} busyLabel="Logging out…" onClick={onLogOut}>
+        <SaveButton type="button" className="btn plain" busy={busy} busyLabel="Logging out…" onClick={onLogOut}>
           Log out
         </SaveButton>
       </div>
@@ -217,7 +217,7 @@ export function App() {
             // A public screen shows nothing of an account and keeps what is typed there.
             if (PUBLIC.has(screenOf(window.location.pathname))) return true;
             pendingRef.current?.answer(false);
-            const message = `Another tab logged in as @${me.username}. Anything not saved here was dropped.`;
+            const message = `May nag-log in as @${me.username} sa ibang tab. Nawala ang hindi pa naka-save dito.`;
             navigate('/rides', { replace: true });
             setFlash(message, '/rides', 'alert');
             announce(message);
@@ -244,7 +244,7 @@ export function App() {
     const leave = () => {
       draft.current = null;
       setLogOut({ busy: false, error: '' });
-      signOut('/login', 'You are logged out.');
+      signOut('/login', 'Naka-log out ka na.');
     };
     // Only say "logged out" once the server agrees: otherwise a reload would still be logged in.
     api.logout().then(leave, (error) => {
@@ -291,7 +291,7 @@ export function App() {
 
   let body: ReactNode = null;
   if (isPublic) body = <div key={path}>{publicScreen(path, tokenFrom(hash))}</div>;
-  else if (userError && user === undefined) body = <LoadError heading="Page" what="this page" onRetry={loadUser} back={false} />;
+  else if (userError && user === undefined) body = <LoadError heading="Page" what="page na ito" onRetry={loadUser} back={false} />;
   else if (!user) body = <Loading heading="Loading" />;
   else if (!redirect) body = <div key={`${user.id}:${screenOf(path)}`}>{privateScreen(path, user)}</div>;
 

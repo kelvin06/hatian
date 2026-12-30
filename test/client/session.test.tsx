@@ -18,7 +18,7 @@ async function expireWhileSaving(api: FakeApi, user: UserEvent) {
   await user.type(field(/Description/), 'Fuel');
   api.me = null;
   await user.click(button('Save expense'));
-  await heading('Your session has ended');
+  await heading('Na-log out ka na');
 }
 
 describe('log in and out', () => {
@@ -30,17 +30,17 @@ describe('log in and out', () => {
     expect(location.pathname).toBe('/login');
 
     await user.click(button('Log in'));
-    expect(screen.getByText('Enter your username.')).toBeTruthy();
-    expect(screen.getByText('Enter your password.')).toBeTruthy();
+    expect(screen.getByText('Ilagay ang username mo.')).toBeTruthy();
+    expect(screen.getByText('Ilagay ang password mo.')).toBeTruthy();
 
     await user.type(field('Username'), 'andoy');
     await user.type(field('Password'), 'wrong-pass');
     await user.click(button('Log in'));
-    await screen.findByText('Wrong username or password.');
+    await screen.findByText('Mali ang username o password.');
 
-    api.override = (call) => (call.path === '/login' ? refuse(429, 'locked', 'Too many tries. Try again in 15 minutes.') : undefined);
+    api.override = (call) => (call.path === '/login' ? refuse(429, 'locked', 'Masyadong maraming tries. Try ulit after 15 minutes.') : undefined);
     await user.click(button('Log in'));
-    await screen.findByText('Too many tries. Try again in 15 minutes.');
+    await screen.findByText('Masyadong maraming tries. Try ulit after 15 minutes.');
     api.override = () => undefined;
     await user.clear(field('Password'));
     await user.type(field('Password'), 'sample-pass');
@@ -54,7 +54,7 @@ describe('log in and out', () => {
     await screen.findByText('Baler overnight');
     await user.click(button('Log out'));
     await heading('Log in');
-    expect(screen.getByText('You are logged out.', { selector: '.notice p' })).toBeTruthy();
+    expect(screen.getByText('Naka-log out ka na.', { selector: '.notice p' })).toBeTruthy();
     expect(screen.queryByText('Andoy Reyes')).toBeNull();
     history.pushState(null, '', '/rides');
     window.dispatchEvent(new PopStateEvent('popstate'));
@@ -90,7 +90,7 @@ describe('log in and out', () => {
     const { user } = openApp('/rides', api);
     await heading('Rides');
     await user.click(button('Log out'));
-    await screen.findByText("Couldn't log out. Check your connection and try again.");
+    await screen.findByText("Hindi ka pa naka-log out. Check your connection, then try ulit.");
     expect(location.pathname).toBe('/rides');
   });
 });
@@ -101,7 +101,7 @@ describe('a session that ended', () => {
     const { api, user } = openApp('/ride/1/add');
     await expireWhileSaving(api, user);
     expect(screen.getByText('Fuel: ₱123.45')).toBeTruthy();
-    expect(screen.getByText('What you typed comes back after you log in.')).toBeTruthy();
+    expect(screen.getByText('Babalik ang na-type mo pagka-log in.')).toBeTruthy();
     await user.click(screen.getByRole('link', { name: 'Log in again' }));
     await logInAs(user, 'Andoy');
     await heading('Add expense');
@@ -142,8 +142,8 @@ describe('a session that ended', () => {
     await screen.findByText('Baler overnight');
     api.me = null;
     await user.click(screen.getByRole('link', { name: /Baler overnight/ }));
-    await heading('Your session has ended');
-    expect(screen.queryByText('Not saved yet')).toBeNull();
+    await heading('Na-log out ka na');
+    expect(screen.queryByText('Hindi pa na-save')).toBeNull();
   });
 });
 
@@ -167,8 +167,8 @@ describe('returning to the page asked for', () => {
   it('goes there after logging in, even after other login screens', async () => {
     const { user } = openApp('/ride/1/shares', loggedOut());
     await heading('Log in');
-    await user.click(screen.getByRole('link', { name: 'Admin forgot password' }));
-    await user.click(await screen.findByRole('link', { name: 'Back to log in' }));
+    await user.click(screen.getByRole('link', { name: 'Password recovery (admin lang)' }));
+    await user.click(await screen.findByRole('link', { name: 'Balik sa log in' }));
     await logInAs(user, 'Andoy');
     await heading('Baler overnight');
     expect(location.pathname).toBe('/ride/1/shares');
@@ -243,7 +243,7 @@ describe('another tab logging in as someone else', () => {
     api.me = 2;
     comeBack();
     await heading('Rides');
-    const notice = await screen.findByText('Another tab logged in as @bea_s. Anything not saved here was dropped.', {
+    const notice = await screen.findByText('May nag-log in as @bea_s sa ibang tab. Nawala ang hindi pa naka-save dito.', {
       selector: '.notice p',
     });
     // Something was lost, so not the icon of a success.
@@ -335,7 +335,7 @@ describe('links from the admin', () => {
     api.override = (call) => {
       if (call.path === '/links/check') return reply({ kind: 'invite' });
       if (call.path !== '/register') return undefined;
-      if (taken) return refuse(409, 'username_taken', 'Username is taken.', { username: 'Username is taken.' });
+      if (taken) return refuse(409, 'username_taken', 'Taken na ang username. Pumili ng iba.', { username: 'Taken na ang username. Pumili ng iba.' });
       api.me = 5;
       return reply({ ...userOf(5), username: call.body.username });
     };
@@ -344,7 +344,7 @@ describe('links from the admin', () => {
     await user.type(field('Display name'), 'Eli Cruz');
     await user.type(field('Password'), 'long-enough');
     await user.click(button('Create account'));
-    await screen.findByText('Username is taken.');
+    await screen.findByText('Taken na ang username. Pumili ng iba.');
     expect(location.hash).toBe('#token=abc');
     expect(document.activeElement).toBe(field('Username'));
 
@@ -352,7 +352,7 @@ describe('links from the admin', () => {
     await user.click(button('Create account'));
     await heading('Rides');
     expect(api.sent('POST', '/register')[1]!.body).toEqual({ token: 'abc', username: 'Eli', displayName: 'Eli Cruz', password: 'long-enough' });
-    expect(screen.getByText('Account created. You are logged in as @Eli.', { selector: '.notice p' })).toBeTruthy();
+    expect(screen.getByText('Ready na ang account mo. Naka-log in ka as @Eli.', { selector: '.notice p' })).toBeTruthy();
   });
 
   it.each([
@@ -363,7 +363,7 @@ describe('links from the admin', () => {
     const api = new FakeApi();
     api.override = (call) => (call.path === '/links/check' ? answer : undefined);
     openApp(address, api);
-    await screen.findByText('This link is no longer valid. Ask the admin for a new one.');
+    await screen.findByText('Hindi na valid ang link na ito. Humingi ng bago sa admin.');
     expect(document.querySelector('form')).toBeNull();
   });
 
@@ -381,7 +381,7 @@ describe('links from the admin', () => {
     await heading('Log in');
     expect(api.sent('POST', '/logout')).toHaveLength(1);
     expect(field('Username').value).toBe('bea_s');
-    expect(screen.getByText('Password changed. Log in as @bea_s.', { selector: '.notice p' })).toBeTruthy();
+    expect(screen.getByText('Napalitan na ang password. Mag-log in as @bea_s.', { selector: '.notice p' })).toBeTruthy();
   });
 
   it('creates invite and reset links for the admin, and drops them on leaving', async () => {
@@ -396,14 +396,14 @@ describe('links from the admin', () => {
     expect((await screen.findByLabelText('Invite link')).getAttribute('value')).toContain('/invite#token=');
     expect(document.activeElement).toBe(field('Invite link'));
     await user.click(button('Create reset link'));
-    expect(screen.getByText('Choose who needs the reset link.')).toBeTruthy();
+    expect(screen.getByText('Piliin kung kanino ang reset link.')).toBeTruthy();
     // Someone who registered while the screen was open appears without a reload.
     api.override = ((before) => (call) =>
       call.path === '/users' ? reply([...PEOPLE, { id: 9, username: 'new_one', displayName: 'New One' }]) : before(call))(api.override);
-    field('User').blur();
-    field('User').focus();
+    field('Member').blur();
+    field('Member').focus();
     await screen.findByRole('option', { name: 'New One (@new_one)' });
-    await user.selectOptions(field('User'), '2');
+    await user.selectOptions(field('Member'), '2');
     await user.click(button('Create reset link'));
     await screen.findByLabelText('Reset link for Bea Santos (@bea_s)');
     await user.click(screen.getByRole('link', { name: 'Rides' }));
@@ -420,12 +420,12 @@ describe('links from the admin', () => {
       if (call.path !== '/admin/recover') return undefined;
       return call.body.setupToken === 'right'
         ? reply({ url: 'http://localhost/reset#token=r', expiresAt: '2027-01-06T04:00:00.000Z' })
-        : refuse(403, 'bad_token', 'That setup key is not correct.');
+        : refuse(403, 'bad_token', 'Mali ang setup key.');
     };
     const { user } = openApp('/recover', api);
     await user.type(await screen.findByLabelText('Setup key'), 'wrong');
     await user.click(button('Get reset link'));
-    await screen.findByText('That setup key is not correct.');
+    await screen.findByText('Mali ang setup key.');
     await user.clear(field('Setup key'));
     await user.type(field('Setup key'), 'right');
     await user.click(button('Get reset link'));

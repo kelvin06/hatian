@@ -49,39 +49,31 @@ export function RideDetailScreen({ tab, ...props }: RideProps & { tab: Tab }) {
         <p className="muted">
           {formatDate(ride.date)} · <StatusLabel status={ride.status} />
         </p>
-        <p>
-          Payer: <b>{payer?.displayName}</b> {payer && <Handle username={payer.username} />}
-          {iPay ? ' (you)' : ''}
-        </p>
-        {can.manage && open && (
-          <div className="row actions">
-            <AppLink to={`/ride/${ride.id}/members`} className="btn">
-              Members ({members.length})
-            </AppLink>
-            <AppLink to={`/ride/${ride.id}/settings`} className="btn">
-              Ride settings
-            </AppLink>
-          </div>
+        {iPay && (
+          <p>
+            Payer: <b>{payer?.displayName}</b> {payer && <Handle username={payer.username} />} (you)
+          </p>
         )}
       </div>
       <Flash />
-      <ClosedNotice {...props} />
       <div className="tight">
         <dl className="figures">
           {iPay ? (
             <>
               <div className="lead">
-                <dt>You get back</dt>
+                <dt>Makukuha mo pabalik</dt>
                 <dd>{peso(total - mine)}</dd>
               </div>
               <div>
-                <dt>Your share</dt>
+                <dt>Share mo</dt>
                 <dd>{peso(mine)}</dd>
               </div>
             </>
           ) : (
             <div className="lead">
-              <dt>Your share, owed to {payer && fullName(payer)}</dt>
+              <dt>
+                You owe <b>{payer && fullName(payer)}</b>
+              </dt>
               <dd>{peso(mine)}</dd>
             </div>
           )}
@@ -91,11 +83,22 @@ export function RideDetailScreen({ tab, ...props }: RideProps & { tab: Tab }) {
           </div>
         </dl>
         <div>
-          <AppLink to={`/ride/${ride.id}/member/${me.id}`} className="link">
-            See your items
+          <AppLink to={`/ride/${ride.id}/member/${me.id}`} className="btn items">
+            Tingnan ang breakdown mo
           </AppLink>
         </div>
       </div>
+      <ClosedNotice {...props} />
+      {can.manage && open && (
+        <div className="row">
+          <AppLink to={`/ride/${ride.id}/members`} className="btn">
+            Members ({members.length})
+          </AppLink>
+          <AppLink to={`/ride/${ride.id}/settings`} className="btn">
+            Ride settings
+          </AppLink>
+        </div>
+      )}
       <div>
         <div className="tabs" role="tablist" aria-label="Ride details">
           {TABS.map(({ id, label }, index) => (
@@ -114,10 +117,23 @@ export function RideDetailScreen({ tab, ...props }: RideProps & { tab: Tab }) {
             </button>
           ))}
         </div>
-        <div role="tabpanel" id="panel-expenses" aria-labelledby="tab-expenses" hidden={tab !== 'expenses'}>
+        <div
+          role="tabpanel"
+          id="panel-expenses"
+          aria-labelledby="tab-expenses"
+          tabIndex={expenses.some((expense) => expense.canEdit) ? undefined : 0}
+          hidden={tab !== 'expenses'}
+        >
           <ExpensesPanel {...props} />
         </div>
-        <div role="tabpanel" id="panel-shares" aria-labelledby="tab-shares" className="panel-shares" hidden={tab !== 'shares'}>
+        <div
+          role="tabpanel"
+          id="panel-shares"
+          aria-labelledby="tab-shares"
+          className="panel-shares"
+          tabIndex={expenses.length ? undefined : 0}
+          hidden={tab !== 'shares'}
+        >
           <SharesPanel {...props} />
         </div>
       </div>
@@ -142,11 +158,11 @@ function ExpensesPanel({ data, reload, refuse, start }: RideProps) {
   if (!expenses.length) {
     return (
       <div className="section">
-        <h2>No expenses yet</h2>
+        <h2>Wala pang expenses</h2>
         <p>
           {ride.status === 'open'
-            ? 'Add the first one: the transient, a meal, fuel or drinks.'
-            : 'This ride was closed with no expenses.'}
+            ? 'Mag-add ng una: transient, pagkain, gas o drinks.'
+            : 'Na-close ang ride na ito nang walang expenses.'}
         </p>
       </div>
     );
@@ -156,7 +172,7 @@ function ExpensesPanel({ data, reload, refuse, start }: RideProps) {
     const title = expenseTitle(expense);
     const yes = await confirm({
       title: `Delete ${title}?`,
-      body: `${peso(expense.amountCentavos)} is removed from ${ride.name} and from everyone's share. This can't be undone.`,
+      body: `Aalisin ang ${peso(expense.amountCentavos)} sa ${ride.name} at sa share ng lahat. Hindi na ito maa-undo.`,
       ok: 'Delete expense',
     });
     if (!yes) return;
@@ -172,10 +188,10 @@ function ExpensesPanel({ data, reload, refuse, start }: RideProps) {
       key: String(expense.id),
       rideId: ride.id,
       action: () => api.deleteExpense(expense.id),
-      done: () => gone('Expense deleted.'),
+      done: () => gone('Na-delete na ang expense.'),
       fail: (caught) => {
         // Someone else got there first: the wish is met, so say that and show the current list.
-        if (isRefusal(caught) && (caught as { status: number }).status === 404) void gone('That expense was already deleted.');
+        if (isRefusal(caught) && (caught as { status: number }).status === 404) void gone('Na-delete na pala ang expense na iyon.');
         else if (isRefusal(caught)) refuse(caught);
         else setError({ id: expense.id, text: saveMessage(caught) });
       },
@@ -227,17 +243,21 @@ function ExpensesPanel({ data, reload, refuse, start }: RideProps) {
 }
 
 function SharesPanel({ data }: RideProps) {
+  const me = useUser();
   const { ride, members, expenses } = data;
   if (!expenses.length) {
     return (
       <div className="section">
-        <h2>No shares yet</h2>
-        <p>Shares appear after the first expense is added.</p>
+        <h2>Wala pang shares</h2>
+        <p>Lalabas ang shares kapag may na-add nang expense.</p>
       </div>
     );
   }
   const total = totalOf(expenses);
   const payer = memberById(members, ride.payerId);
+  // Your own row is marked with words as well as colour.
+  const mark = (userId: number) => (userId === me.id ? 'me' : undefined);
+  const you = (userId: number) => (userId === me.id ? ' (you)' : '');
 
   return (
     <div className="stack">
@@ -251,17 +271,18 @@ function SharesPanel({ data }: RideProps) {
         </thead>
         <tbody>
           {members.map((member) => (
-            <tr key={member.userId}>
+            <tr key={member.userId} className={mark(member.userId)}>
               <th scope="row">
                 <AppLink to={`/ride/${ride.id}/member/${member.userId}`} className="link">
                   {member.displayName}
                 </AppLink>{' '}
                 <Handle username={member.username} />
+                {you(member.userId)}
                 <br />
-                <span className="small">
+                <span className="small muted">
                   {member.userId === ride.payerId ? (
                     <>
-                      Payer. Gets back <span className="num">{peso(total - member.totalCentavos)}</span>
+                      Payer. Makukuha pabalik <span className="num">{peso(total - member.totalCentavos)}</span>
                     </>
                   ) : (
                     `Owes ${payer && fullName(payer)}`
@@ -281,35 +302,43 @@ function SharesPanel({ data }: RideProps) {
           </tr>
         </tfoot>
       </table>
+      <p className="small muted">Bayaran ang payer outside the app. Hatian does not record payments.</p>
       <div className="section">
-        <h2>By expense</h2>
-        <div className="byexp">
-          {expenses.map((expense) => (
-            <table key={expense.id}>
-              <caption>
+        <h2>Kada expense</h2>
+        <div className="xlist">
+          {expenses.map((expense, index) => (
+            <details className="xp" key={expense.id} open={index === 0}>
+              <summary>
+                <Icon name="back" />
+                <span className="what">{expenseTitle(expense)}</span>
                 <span className="num">{peso(expense.amountCentavos)}</span>
-                {expenseTitle(expense)}
-              </caption>
-              <thead className="sr">
-                <tr>
-                  <th scope="col">Member</th>
-                  <th scope="col">Share</th>
-                </tr>
-              </thead>
-              <tbody>
-                {members.map((member) => {
-                  const share = expense.shares.find((entry) => entry.userId === member.userId);
-                  return (
-                    <tr key={member.userId}>
-                      <th scope="row">
-                        {member.displayName} <Handle username={member.username} />
-                      </th>
-                      <td className="num">{share ? peso(share.shareCentavos) : <span className="muted">Not included</span>}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+              </summary>
+              <table>
+                <caption className="sr">
+                  {expenseTitle(expense)}, {peso(expense.amountCentavos)}
+                </caption>
+                <thead className="sr">
+                  <tr>
+                    <th scope="col">Member</th>
+                    <th scope="col">Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {members.map((member) => {
+                    const share = expense.shares.find((entry) => entry.userId === member.userId);
+                    return (
+                      <tr key={member.userId} className={mark(member.userId)}>
+                        <th scope="row">
+                          {member.displayName} <Handle username={member.username} />
+                          {you(member.userId)}
+                        </th>
+                        <td className="num">{share ? peso(share.shareCentavos) : <span className="muted">Hindi kasama</span>}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </details>
           ))}
         </div>
       </div>

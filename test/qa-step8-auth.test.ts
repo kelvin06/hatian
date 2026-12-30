@@ -21,10 +21,10 @@ describe('auth basics', { timeout: 120_000 }, () => {
       const bodies = [];
       for (let i = 0; i < 5; i += 1) bodies.push(await wrong(i % 2 ? name.toUpperCase() : name));
       for (const r of bodies) {
-        expect([r.status, r.json.error.code, r.json.error.message]).toEqual([401, 'bad_credentials', 'Wrong username or password.']);
+        expect([r.status, r.json.error.code, r.json.error.message]).toEqual([401, 'bad_credentials', 'Mali ang username o password.']);
       }
       const locked = await login(name.toUpperCase());
-      expect([locked.status, locked.json.error.message]).toEqual([429, 'Too many tries. Try again in 15 minutes.']);
+      expect([locked.status, locked.json.error.message]).toEqual([429, 'Masyadong maraming tries. Try ulit after 15 minutes.']);
     }
     const until = (await all('login_attempts'))[0]!.locked_until as string;
     expect(Math.abs(Date.parse(until) - Date.now() - 15 * 60_000)).toBeLessThan(30_000);
@@ -71,7 +71,7 @@ describe('auth basics', { timeout: 120_000 }, () => {
     const gone = async (path: string, body: unknown) => {
       const r = await post(path, body);
       expect([path, r.status, r.json.error.code]).toEqual([path, 410, 'link_invalid']);
-      expect(r.json.error.message).toBe('This link is no longer valid. Ask the admin for a new one.');
+      expect(r.json.error.message).toBe('Hindi na valid ang link na ito. Humingi ng bago sa admin.');
     };
     await gone('/api/links/check', { token: older });
     await gone('/api/reset', { token: older, password: PASSWORD });
@@ -94,7 +94,7 @@ describe('auth basics', { timeout: 120_000 }, () => {
     expect((await get('/api/status')).json).toEqual({ setupAvailable: true });
     expect((await post('/api/admin/recover', { setupToken: SETUP_TOKEN })).status).toBe(404);
     const bad = await post('/api/setup', account('admin', { setupToken: 'x'.repeat(40) }));
-    expect([bad.status, bad.json.error.code, bad.json.error.message]).toEqual([403, 'bad_token', 'That setup key is not correct.']);
+    expect([bad.status, bad.json.error.code, bad.json.error.message]).toEqual([403, 'bad_token', 'Mali ang setup key.']);
     expect(await count('users')).toBe(0);
     const admin = await setupAdmin();
     expect(admin.json.isAdmin).toBe(true);
@@ -214,17 +214,17 @@ describe('auth basics', { timeout: 120_000 }, () => {
     const reg = async (over: Record<string, unknown>) => (await post('/api/register', account('okname', { token, ...over }))).json.error?.fields;
     const uname = 'Username: 3-30 letters, numbers, _ or .';
     for (const username of ['ab', 'a'.repeat(31), 'has space', 'ñandu', 'a-b', 'abc\n']) expect((await reg({ username })).username).toBe(uname);
-    expect((await reg({ password: '1234567' })).password).toBe('Password must be at least 8 characters.');
+    expect((await reg({ password: '1234567' })).password).toBe('Dapat at least 8 characters ang password.');
     expect((await reg({ password: 'x'.repeat(129) })).password).toBeDefined();
     for (const displayName of ['', '   ', 'x'.repeat(41)]) expect((await reg({ displayName })).displayName).toBeDefined();
-    expect((await post('/api/register', account('ADMIN', { token }))).json.error.message).toBe('Username is taken.');
+    expect((await post('/api/register', account('ADMIN', { token }))).json.error.message).toBe('Taken na ang username. Pumili ng iba.');
     expect((await post('/api/register', account('A'.repeat(30), { token, displayName: 'é'.repeat(40), password: 'x'.repeat(128) }))).status).toBe(200);
 
     const ride = (over: Record<string, unknown>) =>
       post('/api/rides', { clientId: newClientId(), name: 'r', date: '2026-01-01', payerId: admin.id, memberIds: [], ...over }, { cookie });
-    for (const name of ['', '  ', 'x'.repeat(61)]) expect((await ride({ name })).json.error.fields.name).toBe('Enter a ride name.');
+    for (const name of ['', '  ', 'x'.repeat(61)]) expect((await ride({ name })).json.error.fields.name).toBe('Ilagay ang ride name.');
     for (const date of ['', '2026-02-30', '2025-02-29', '2026-13-01', '01/02/2026', '2026-1-1']) {
-      expect((await ride({ date })).json.error.fields.date).toBe('Pick a date.');
+      expect((await ride({ date })).json.error.fields.date).toBe('Pumili ng date.');
     }
     for (const over of [{ name: 'x'.repeat(60) }, { name: '🏍'.repeat(60) }, { date: '2028-02-29' }, { date: '1999-12-31' }]) {
       expect((await ride(over)).status).toBe(200);
@@ -233,7 +233,7 @@ describe('auth basics', { timeout: 120_000 }, () => {
     const add = (over: Record<string, unknown>) => post(`/api/rides/${id}/expenses`, expenseBody([admin.id], over), { cookie });
     expect((await add({ description: 'x'.repeat(80) })).status).toBe(200);
     expect((await add({ description: 'x'.repeat(81) })).status).toBe(400);
-    expect((await add({ memberIds: [] })).json.error.fields.memberIds).toBe('Pick at least one member.');
+    expect((await add({ memberIds: [] })).json.error.fields.memberIds).toBe('Pumili ng kahit isang member.');
     for (const over of [{ clientId: '' }, { clientId: 'x'.repeat(101) }, { category: 'fuel' }]) expect((await add(over)).status).toBe(400);
   });
 

@@ -33,7 +33,7 @@ describe('input handling and errors', () => {
   it('rejects a huge body', async () => {
     const response = await post('/api/login', { username: 'admin', password: 'x'.repeat(20_000) });
     expect(response.status).toBe(400);
-    expect(response.json.error.message).toBe('The request is too large.');
+    expect(response.json.error.message).toBe('Masyadong malaki ang ipinadala.');
   });
 
   it('treats SQL metacharacters as plain text', async () => {

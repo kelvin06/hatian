@@ -46,7 +46,7 @@ app.use(
   bodyLimit({
     maxSize: MAX_BODY_BYTES,
     onError: () => {
-      throw errors.validation(undefined, 'The request is too large.');
+      throw errors.validation(undefined, 'Masyadong malaki ang ipinadala.');
     },
   }),
 );

@@ -46,8 +46,8 @@ export function ClosedNotice({ data, reload, refuse, start }: RideProps) {
       action: () => api.updateRide(data.ride.id, { status: 'open' }),
       done: async () => {
         await reload();
-        setFlash('Ride reopened.');
-        announce('Ride reopened.');
+        setFlash('Na-reopen na ang ride.');
+        announce('Na-reopen na ang ride.');
         focusHeading();
       },
       fail: (caught) => (isRefusal(caught) ? refuse(caught) : setError(saveMessage(caught))),
@@ -60,7 +60,7 @@ export function ClosedNotice({ data, reload, refuse, start }: RideProps) {
       <Icon name="lock" />
       <div>
         <p>
-          <b>This ride is closed.</b> Nothing can be added or changed until it is reopened.
+          <b>Closed na ang ride na ito.</b> Walang puwedeng i-add o baguhin hanggang i-reopen.
         </p>
         {data.can.manage ? (
           <>
@@ -70,7 +70,7 @@ export function ClosedNotice({ data, reload, refuse, start }: RideProps) {
             <ErrorText>{error}</ErrorText>
           </>
         ) : (
-          <p className="small">The payer or the creator can reopen it.</p>
+          <p className="small">Puwede itong i-reopen ng payer o creator.</p>
         )}
       </div>
     </div>

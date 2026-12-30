@@ -235,7 +235,7 @@ export function LoadError({ heading, what, onRetry, back = true }: { heading: st
       <div className="notice bad" role="alert">
         <Icon name="alert" />
         <div>
-          <p>Couldn't load {what}. Check your connection and try again.</p>
+          <p>Hindi ma-load ang {what}. Check your connection, then try ulit.</p>
           <RetryButton onRetry={onRetry} />
         </div>
       </div>
@@ -248,10 +248,10 @@ export function NotFound({ problem = '' }: { problem?: string }) {
     <div className="stack">
       <PageHeading title="Not found" />
       <Problem text={problem} />
-      <p>We couldn't find that page.</p>
+      <p>Hindi namin makita ang page na iyan. Baka na-delete na, o wala kang access.</p>
       <div>
         <AppLink to="/rides" className="btn primary">
-          Go to rides
+          Pumunta sa rides
         </AppLink>
       </div>
     </div>
@@ -272,7 +272,7 @@ export function LinkBox({ id, label, note = '', link }: { id: string; label: str
   const selectInstead = () => {
     input.current?.focus();
     input.current?.select();
-    announce('Link selected. Copy it with your keyboard or the menu.');
+    announce('Naka-select na ang link. I-copy gamit ang keyboard o menu.');
   };
   const copy = () => {
     if (!navigator.clipboard) return selectInstead();
@@ -287,7 +287,7 @@ export function LinkBox({ id, label, note = '', link }: { id: string; label: str
       <label htmlFor={id}>{label}</label>
       <input type="text" id={id} ref={input} readOnly value={link.url} />
       <p className="small">
-        Expires {formatMoment(link.expiresAt)}. Works once. {note}
+        Mag-e-expire sa {formatMoment(link.expiresAt)}. Isang beses lang magagamit. {note}
       </p>
       <div className="row">
         <button type="button" className="btn" onClick={copy}>

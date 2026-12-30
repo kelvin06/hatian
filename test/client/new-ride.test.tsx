@@ -31,7 +31,7 @@ async function failFirstSave({ payer = '1', others = [/Bea Santos/] } = {}) {
   await user.selectOptions(field('Payer'), payer);
   for (const name of others) await tick(user, name);
   await user.click(button('Create ride'));
-  await screen.findByText("Couldn't save. Check your connection and try again.");
+  await screen.findByText("Hindi na-save. Check your connection, then try ulit.");
   return { api, user };
 }
 
@@ -73,7 +73,7 @@ describe('creating a ride', () => {
       fireEvent.change(field('Date'), { target: { value: '2026-12-20' } });
       await user.click(button('Create ride'));
       await heading(name);
-      expect(notice()).toBe('Ride created.');
+      expect(notice()).toBe('Na-create na ang ride.');
       await user.click(screen.getByRole('link', { name: 'Rides' }));
       await heading('Rides');
       if (name === 'One') await user.click(screen.getByRole('link', { name: 'New ride' }));
@@ -93,7 +93,7 @@ describe('creating a ride', () => {
     expect(second!.body.clientId).toBe(first!.body.clientId);
     expect(api.ride.id).toBe(2);
     expect(writes(api)).toHaveLength(0);
-    expect(notice()).toBe('Ride created.');
+    expect(notice()).toBe('Na-create na ang ride.');
   });
 
   it('brings the saved ride up to what was edited before the retry', async () => {
@@ -112,7 +112,7 @@ describe('creating a ride', () => {
       { name: 'Night loop 2', date: '2026-12-21' },
       { payerId: 4 },
     ]);
-    expect(notice()).toBe('Ride created.');
+    expect(notice()).toBe('Na-create na ang ride.');
   });
 
   it('says the payer was not changed when it had already passed to someone else', async () => {
@@ -124,7 +124,7 @@ describe('creating a ride', () => {
     await heading('Day loop');
     expect(api.ride.payerId).toBe(2);
     expect(api.sent('PATCH', '/rides/2').map((call) => call.body)).toEqual([{ name: 'Day loop' }]);
-    expect(notice()).toBe('Ride created, but these were not changed: the payer, because only Bea Santos (@bea_s) can change it now.');
+    expect(notice()).toBe('Na-create ang ride, pero hindi nabago ang: payer, dahil si Bea Santos (@bea_s) lang ang puwedeng magpalit nito ngayon.');
     expect(document.querySelector('.notice svg circle')).not.toBeNull();
   });
 
@@ -134,7 +134,7 @@ describe('creating a ride', () => {
     let down = true;
     api.override = (call) => (call.method === 'PUT' && down ? Promise.reject(new TypeError('offline')) : undefined);
     await user.click(button('Create ride'));
-    await screen.findByText("Couldn't save. Check your connection and try again.");
+    await screen.findByText("Hindi na-save. Check your connection, then try ulit.");
     down = false;
     await user.click(button('Create ride'));
     await heading('Night loop');
@@ -146,10 +146,10 @@ describe('creating a ride', () => {
     const { api, user } = await failFirstSave();
     await tick(user, /Bea Santos/);
     api.override = (call) =>
-      call.method === 'PUT' ? refuse(409, 'member_has_expenses', "Can't remove: this member has expenses in this ride.") : undefined;
+      call.method === 'PUT' ? refuse(409, 'member_has_expenses', "Hindi puwedeng i-remove: may in-add siyang expense, o kasama siya sa hati sa ride na ito.") : undefined;
     await user.click(button('Create ride'));
     await heading('Night loop');
-    expect(notice()).toBe('Ride created, but these were not changed: the members, because someone to be removed already has expenses.');
+    expect(notice()).toBe('Na-create ang ride, pero hindi nabago ang: members, dahil may expenses na ang isa sa tatanggalin.');
   });
 
   it('does not suggest creating it again when the ride was closed meanwhile', async () => {
@@ -158,11 +158,11 @@ describe('creating a ride', () => {
     await user.clear(field('Ride name'));
     await user.type(field('Ride name'), 'Late name');
     await user.click(button('Create ride'));
-    await heading('This ride is closed.');
+    await heading('Closed na ang ride na ito.');
     const main = within(document.querySelector('main')!);
     expect(main.getByText('Ride: Late name')).toBeTruthy();
     expect(
-      main.getByText("The ride was already created, so don't create it again. Reopen the ride, then change it from the ride page."),
+      main.getByText("Na-create na ang ride, kaya huwag nang gumawa ulit. I-reopen ang ride, tapos baguhin sa ride page."),
     ).toBeTruthy();
   });
 
@@ -172,7 +172,7 @@ describe('creating a ride', () => {
     await user.type(field('Ride name'), 'After login');
     api.me = null;
     await user.click(button('Create ride'));
-    await heading('Your session has ended');
+    await heading('Na-log out ka na');
     await user.click(screen.getByRole('link', { name: 'Log in again' }));
     await user.type(await screen.findByLabelText('Username'), 'Andoy');
     await user.type(field('Password'), 'sample-pass');
@@ -192,7 +192,7 @@ describe('creating a ride', () => {
     await heading('Night loop (Bea)');
     expect(writes(api)).toHaveLength(0);
     expect([...api.memberIds].sort()).toEqual([1, 2, 3]);
-    expect(notice()).toBe('Ride created.');
+    expect(notice()).toBe('Na-create na ang ride.');
   });
 
   it("writes only what the creator changed, on top of the payer's changes", async () => {
@@ -205,7 +205,7 @@ describe('creating a ride', () => {
     expect(api.sent('PATCH', '/rides/2').map((call) => call.body)).toEqual([{ date: '2026-12-21' }]);
     expect([...api.memberIds].sort()).toEqual([1, 2, 3, 4]);
     expect(api.ride.payerId).toBe(2);
-    expect(notice()).toBe('Ride created.');
+    expect(notice()).toBe('Na-create na ang ride.');
   });
 
   it('says nothing about a payer the creator never changed', async () => {
@@ -216,7 +216,7 @@ describe('creating a ride', () => {
     await heading('Night loop');
     expect(writes(api)).toHaveLength(0);
     expect(api.ride.payerId).toBe(3);
-    expect(notice()).toBe('Ride created.');
+    expect(notice()).toBe('Na-create na ang ride.');
   });
 
   it('takes back a change that reached the ride before a later request failed', async () => {
@@ -226,7 +226,7 @@ describe('creating a ride', () => {
     let down = true;
     api.override = (call) => (call.method === 'PUT' && down ? Promise.reject(new TypeError('offline')) : undefined);
     await user.click(button('Create ride'));
-    await screen.findByText("Couldn't save. Check your connection and try again.");
+    await screen.findByText("Hindi na-save. Check your connection, then try ulit.");
     expect(api.ride.name).toBe('Wrong name');
     down = false;
     await retype(user, 'Night loop');
@@ -241,11 +241,11 @@ describe('creating a ride', () => {
     await tick(user, /Bea Santos/);
     await user.selectOptions(field('Payer'), '3');
     api.override = (call) =>
-      call.method === 'PUT' ? refuse(409, 'member_has_expenses', "Can't remove: this member has expenses in this ride.") : undefined;
+      call.method === 'PUT' ? refuse(409, 'member_has_expenses', "Hindi puwedeng i-remove: may in-add siyang expense, o kasama siya sa hati sa ride na ito.") : undefined;
     await user.click(button('Create ride'));
     await heading('Night loop');
     expect(notice()).toBe(
-      'Ride created, but these were not changed: the payer and the members, because someone to be removed already has expenses.',
+      'Na-create ang ride, pero hindi nabago ang: payer at members, dahil may expenses na ang isa sa tatanggalin.',
     );
   });
 
@@ -259,8 +259,8 @@ describe('creating a ride', () => {
       await heading('Night loop');
       expect(api.sent('PUT', '/rides/2/members')).toHaveLength(0);
       expect(notice()).toBe(
-        'Ride created, but these were not changed: the members, because a ride can have at most 50 members; ' +
-          'the payer, because only Bea Santos (@bea_s) can change it now.',
+        'Na-create ang ride, pero hindi nabago ang: members, dahil hanggang 50 lang sa isang ride; ' +
+          'payer, dahil si Bea Santos (@bea_s) lang ang puwedeng magpalit nito ngayon.',
       );
     }));
 
@@ -272,6 +272,6 @@ describe('creating a ride', () => {
       await user.click(button('Create ride'));
       await heading('Night loop (Bea)');
       expect(api.sent('PUT', '/rides/2/members')).toHaveLength(0);
-      expect(notice()).toBe('Ride created, but these were not changed: the members, because a ride can have at most 50 members.');
+      expect(notice()).toBe('Na-create ang ride, pero hindi nabago ang: members, dahil hanggang 50 lang sa isang ride.');
     }));
 });

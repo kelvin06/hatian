@@ -28,12 +28,12 @@ function usernameError(value: unknown): string | null {
 
 function displayNameError(value: unknown): string | null {
   const size = typeof value === 'string' ? length(value.trim()) : 0;
-  return size >= 1 && size <= 40 ? null : 'Display name: 1-40 characters.';
+  return size >= 1 && size <= 40 ? null : 'Display name: 1 to 40 characters.';
 }
 
 function passwordError(value: unknown): string | null {
-  if (typeof value !== 'string' || length(value) < 8) return 'Password must be at least 8 characters.';
-  return length(value) > 128 ? 'Password must be at most 128 characters.' : null;
+  if (typeof value !== 'string' || length(value) < 8) return 'Dapat at least 8 characters ang password.';
+  return length(value) > 128 ? 'Hanggang 128 characters lang ang password.' : null;
 }
 
 function check(results: Record<string, string | null>): void {
@@ -69,8 +69,8 @@ export function parseNewPassword(body: Body): string {
 export function parseCredentials(body: Body): { username: string; password: string } {
   const { username, password } = body;
   check({
-    username: typeof username === 'string' && username.length >= 1 && username.length <= 100 ? null : 'Enter your username.',
-    password: typeof password === 'string' && password.length >= 1 && password.length <= 1024 ? null : 'Enter your password.',
+    username: typeof username === 'string' && username.length >= 1 && username.length <= 100 ? null : 'Ilagay ang username mo.',
+    password: typeof password === 'string' && password.length >= 1 && password.length <= 1024 ? null : 'Ilagay ang password mo.',
   });
   return { username: username as string, password: password as string };
 }
@@ -84,7 +84,7 @@ export function parseLinkRequest(body: Body): LinkRequest {
     return { kind };
   }
   if (kind === 'reset') {
-    check({ userId: Number.isSafeInteger(userId) && (userId as number) > 0 ? null : 'Pick a user.' });
+    check({ userId: Number.isSafeInteger(userId) && (userId as number) > 0 ? null : 'Pumili ng member.' });
     return { kind, userId: userId as number };
   }
   throw errors.validation({ kind: 'Kind must be invite or reset.' });
@@ -117,7 +117,7 @@ const CATEGORIES = ['transient', 'food', 'liquor', 'transport', 'other'] as cons
 export type Category = (typeof CATEGORIES)[number];
 
 export const tooManyMembers = () => {
-  const message = `A ride can have at most ${MAX_RIDE_MEMBERS} members.`;
+  const message = `Hanggang ${MAX_RIDE_MEMBERS} members lang ang isang ride.`;
   return errors.validation({ memberIds: message });
 };
 
@@ -125,7 +125,7 @@ const isId = (value: unknown): value is number => Number.isSafeInteger(value) &&
 
 function rideNameError(value: unknown): string | null {
   const size = typeof value === 'string' ? length(value.trim()) : 0;
-  return size >= 1 && size <= 60 ? null : 'Enter a ride name.';
+  return size >= 1 && size <= 60 ? null : 'Ilagay ang ride name.';
 }
 
 /** A real calendar date as YYYY-MM-DD; past and future are both fine. */
@@ -134,27 +134,27 @@ function dateError(value: unknown): string | null {
     const date = new Date(`${value}T00:00:00Z`);
     if (!Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)) return null;
   }
-  return 'Pick a date.';
+  return 'Pumili ng date.';
 }
 
-const payerError = (value: unknown) => (isId(value) ? null : 'Pick who pays.');
+const payerError = (value: unknown) => (isId(value) ? null : 'Piliin kung sino ang payer.');
 
 const memberListError = (value: unknown) =>
-  Array.isArray(value) && value.every(isId) ? null : 'Pick people from the list.';
+  Array.isArray(value) && value.every(isId) ? null : 'Pumili mula sa list.';
 
 const shareListError = (value: unknown) =>
-  Array.isArray(value) && value.length === 0 ? 'Pick at least one member.' : memberListError(value);
+  Array.isArray(value) && value.length === 0 ? 'Pumili ng kahit isang member.' : memberListError(value);
 
 const categoryError = (value: unknown) =>
-  (CATEGORIES as readonly unknown[]).includes(value) ? null : 'Pick a category.';
+  (CATEGORIES as readonly unknown[]).includes(value) ? null : 'Pumili ng category.';
 
 const descriptionError = (value: unknown) =>
-  typeof value === 'string' && length(value.trim()) <= 80 ? null : 'Description: at most 80 characters.';
+  typeof value === 'string' && length(value.trim()) <= 80 ? null : 'Hanggang 80 characters lang ang description.';
 
 const amountError = (value: unknown) =>
   Number.isSafeInteger(value) && (value as number) >= 1 && (value as number) <= MAX_AMOUNT_CENTAVOS
     ? null
-    : 'Enter an amount between ₱0.01 and ₱1,000,000.00.';
+    : 'Mag-enter ng amount mula ₱0.01 hanggang ₱1,000,000.00.';
 
 /** Runs a field's rule only when the field was sent. */
 const optional = (value: unknown, rule: (value: unknown) => string | null) =>

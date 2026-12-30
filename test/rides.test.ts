@@ -83,17 +83,17 @@ describe('create and read', () => {
     const user = await makeUser('solo');
     const valid = { clientId: newClientId(), name: 'Ride', date: '2026-02-28', payerId: user.id, memberIds: [] };
     const cases: [Record<string, unknown>, string, string][] = [
-      [{ name: '' }, 'name', 'Enter a ride name.'],
-      [{ name: '   ' }, 'name', 'Enter a ride name.'],
-      [{ name: 'n'.repeat(61) }, 'name', 'Enter a ride name.'],
-      [{ name: 5 }, 'name', 'Enter a ride name.'],
-      [{ date: '2026-02-30' }, 'date', 'Pick a date.'],
-      [{ date: '02/02/2026' }, 'date', 'Pick a date.'],
-      [{ date: undefined }, 'date', 'Pick a date.'],
-      [{ payerId: '1' }, 'payerId', 'Pick who pays.'],
-      [{ payerId: 999 }, 'payerId', 'Pick people from the list.'],
-      [{ memberIds: [999] }, 'memberIds', 'Pick people from the list.'],
-      [{ memberIds: 'x' }, 'memberIds', 'Pick people from the list.'],
+      [{ name: '' }, 'name', 'Ilagay ang ride name.'],
+      [{ name: '   ' }, 'name', 'Ilagay ang ride name.'],
+      [{ name: 'n'.repeat(61) }, 'name', 'Ilagay ang ride name.'],
+      [{ name: 5 }, 'name', 'Ilagay ang ride name.'],
+      [{ date: '2026-02-30' }, 'date', 'Pumili ng date.'],
+      [{ date: '02/02/2026' }, 'date', 'Pumili ng date.'],
+      [{ date: undefined }, 'date', 'Pumili ng date.'],
+      [{ payerId: '1' }, 'payerId', 'Piliin kung sino ang payer.'],
+      [{ payerId: 999 }, 'payerId', 'Pumili mula sa list.'],
+      [{ memberIds: [999] }, 'memberIds', 'Pumili mula sa list.'],
+      [{ memberIds: 'x' }, 'memberIds', 'Pumili mula sa list.'],
     ];
     for (const [change, field, message] of cases) {
       const response = await as(user, 'POST', '/api/rides', { ...valid, ...change });
@@ -304,7 +304,7 @@ describe('ride changes', () => {
     for (const memberIds of [[f.author.id], [f.member.id], [f.author.id, f.outsider.id]]) {
       const response = await as(f.creator, 'PUT', path, { memberIds });
       expect(response.status).toBe(409);
-      expect(response.json.error).toEqual({ code: 'member_has_expenses', message: "Can't remove: this member has expenses in this ride." });
+      expect(response.json.error).toEqual({ code: 'member_has_expenses', message: "Hindi puwedeng i-remove: may in-add siyang expense, o kasama siya sa hati sa ride na ito." });
     }
     expect(await snapshot()).toBe(before);
     await as(f.payer, 'PATCH', `/api/expenses/${expense.id}`, { memberIds: [f.payer.id] });

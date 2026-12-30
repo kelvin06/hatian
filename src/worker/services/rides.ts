@@ -40,7 +40,7 @@ async function requireUsers(db: D1Database, ids: number[], field: string): Promi
     .prepare('SELECT COUNT(*) AS n FROM users WHERE id IN (SELECT value FROM json_each(?))')
     .bind(JSON.stringify(ids))
     .first<{ n: number }>();
-  if (row!.n !== ids.length) throw errors.validation({ [field]: 'Pick people from the list.' });
+  if (row!.n !== ids.length) throw errors.validation({ [field]: 'Pumili mula sa list.' });
 }
 
 export async function listRides(db: D1Database, userId: number) {
@@ -157,7 +157,7 @@ export function updateRide(db: D1Database, rideId: number, userId: number, body:
       if (!member) {
         // The ride may have changed since it was read: refuse for that reason first.
         authorizeChanges(userId, await loadRideAccess(db, rideId, userId), body);
-        throw errors.validation({ payerId: 'The payer must be a member of the ride.' });
+        throw errors.validation({ payerId: 'Dapat member ng ride ang payer.' });
       }
     }
 

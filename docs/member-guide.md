@@ -14,7 +14,7 @@ You need an invite link from the admin. A link works once and expires after 7 da
 4. Enter a **Password**: 8 to 128 characters. Tick **Show password** to check what you typed.
 5. Choose **Create account**. You are now logged in.
 
-If you see "This link is no longer valid. Ask the admin for a new one.", ask the admin for a new
+If you see "Hindi na valid ang link na ito. Humingi ng bago sa admin.", ask the admin for a new
 link.
 
 ## Log in and log out
@@ -24,9 +24,9 @@ at the top of the screen. You stay logged in for up to 30 days.
 
 ### Wrong password and lockout
 
-A wrong username or password shows "Wrong username or password." After 5 wrong tries in a row, that
-username is locked for 15 minutes, even for the right password. Further tries show "Too many tries.
-Try again in 15 minutes."
+A wrong username or password shows "Mali ang username o password." After 5 wrong tries in a row, that
+username is locked for 15 minutes, even for the right password. Further tries show "Masyadong
+maraming tries. Try ulit after 15 minutes."
 
 ### Forgot your password
 
@@ -44,8 +44,8 @@ changes through a reset link. Usernames and display names cannot be changed.
 
 ## Rides
 
-The **Rides** screen lists the rides you are a member of, newest ride date first. It shows **Your
-share** of each ride, the **Ride total**, whether the ride is **Open** or **Closed**, and your share
+The **Rides** screen lists the rides you are a member of, newest ride date first. It shows **Share
+mo** of each ride, the **Ride total**, whether the ride is **Open** or **Closed**, and your share
 of all rides. You do not see rides you are not in.
 
 ### Create a ride
@@ -56,7 +56,7 @@ Anyone who is logged in can do this.
 2. Enter a **Ride name** (up to 60 characters) and a **Date**.
 3. Choose the **Payer**, the person who covers the costs. It starts as you. After the ride is
    created, only the payer can hand this to someone else.
-4. Under **Who joined**, tick the people who are on the ride. You and the payer are always
+4. Under **Sino ang sumama?**, tick the people who are on the ride. You and the payer are always
    included. A ride can have up to 50 members.
 5. Choose **Create ride**.
 
@@ -88,7 +88,7 @@ On a closed ride, members can only look. The creator or payer can reopen it.
    thousands are fine, for example `1,500.00`.
 3. Choose a **Category**: Transient, Food, Liquor, Transport or Other. It starts as Other.
 4. Optionally add a **Description** (up to 80 characters).
-5. Under **Who shares this expense**, everyone is ticked. Untick anyone who should not pay for it.
+5. Under **Sino ang kasama sa hati?**, everyone is ticked. Untick anyone who should not pay for it.
    At least one member must stay ticked. The payer may be unticked.
 6. Check each person's share, which updates as you type, and choose **Save expense**.
 
@@ -102,14 +102,14 @@ to confirm with **Delete expense** and cannot be undone.
 
 At the top of a ride:
 
-- If you are not the payer, you see **Your share, owed to** the payer.
-- If you are the payer, you see **You get back** and **Your share**.
+- If you are not the payer, you see **You owe** the payer.
+- If you are the payer, you see **Makukuha mo pabalik** and **Share mo**.
 
 For the details:
 
-- **See your items** lists every expense with your share, and marks the ones you are
-  **Not included** in.
-- The **Shares** tab shows each member's share and, under **By expense**, each member's share of
+- **Tingnan ang breakdown mo** lists every expense with your share, and marks the ones you are
+  **Hindi kasama** in.
+- The **Shares** tab shows each member's share and, under **Kada expense**, each member's share of
   each item. Choose a member's name to see their items.
 
 Names are shown with the @username, so two people with the same display name can be told apart.
@@ -126,7 +126,8 @@ Choose **Members** on an open ride.
   will no longer see the ride.
 
 The creator and the payer cannot be removed. Neither can a member who has a share in an expense or
-who added one. You will see "Can't remove: this member has expenses in this ride." To remove them,
+who added one. You will see "Hindi puwedeng i-remove: may in-add siyang expense, o kasama siya sa hati sa ride na
+ito." To remove them,
 first untick them from those expenses and delete any expense they added (the payer can do both).
 
 ### Ride settings
@@ -134,7 +135,7 @@ first untick them from those expenses and delete any expense they added (the pay
 Choose **Ride settings** on an open ride.
 
 - **Save name and date** saves changes to the name or date.
-- **Change payer** (current payer only): choose a member under **Who covers the costs** and confirm.
+- **Change payer** (current payer only): choose a member under **Sino ang mag-aabono?** and confirm.
   All shares are then owed to the new payer, and you can no longer change the payer or edit others'
   expenses. If you did not create the ride, you can also no longer manage it.
 - **Close ride**: use this once everything is in. Nothing can be added, edited or deleted until the
@@ -145,10 +146,10 @@ To reopen a closed ride, open it and choose **Reopen ride**.
 
 ## If something does not save
 
-- "Couldn't save. Check your connection and try again.": your connection dropped. Stay on the screen
+- "Hindi na-save. Check your connection, then try ulit.": your connection dropped. Stay on the screen
   and try again.
-- **Your session has ended**: choose **Log in again**.
-- **This ride is closed**: someone closed it while you were working. Ask the creator or payer to
+- **Na-log out ka na**: choose **Log in again**.
+- **Closed na ang ride na ito**: someone closed it while you were working. Ask the creator or payer to
   reopen it.
 
 Hatian needs an internet connection. It does not work offline.
@@ -170,7 +171,7 @@ The link works once and expires after 7 days. Create a separate link for each pe
 
 ### Reset a member's password
 
-1. Under **Reset a password**, pick the person in **User**.
+1. Under **Reset a password**, pick the person in **Member**.
 2. Choose **Create reset link**, then **Copy link**, and send it only to that person.
 
 Copy a link before you leave the screen, because it is not shown again. Anyone who has the link can
@@ -180,7 +181,7 @@ use it.
 
 You need the **setup key**, a secret kept by whoever runs the app.
 
-1. On **Log in**, choose **Admin forgot password**.
+1. On **Log in**, choose **Password recovery (admin lang)**.
 2. Enter the **Setup key** and choose **Get reset link**.
 3. Under **Reset link for the admin account**, choose **Copy link**, paste it into the address bar
    and set a new password.

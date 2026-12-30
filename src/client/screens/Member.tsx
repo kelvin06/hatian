@@ -30,17 +30,19 @@ export function MemberScreen({ data, userId }: RideProps & { userId: number }) {
         {userId === ride.payerId ? (
           <>
             <div className="lead">
-              <dt>Payer. Gets back</dt>
+              <dt>Payer. Makukuha pabalik</dt>
               <dd>{peso(total - share)}</dd>
             </div>
             <div>
-              <dt>Share of this ride</dt>
+              <dt>Share sa ride na ito</dt>
               <dd>{peso(share)}</dd>
             </div>
           </>
         ) : (
           <div className="lead">
-            <dt>Owes {payer && fullName(payer)}</dt>
+            <dt>
+              Owes <b>{payer && fullName(payer)}</b>
+            </dt>
             <dd>{peso(share)}</dd>
           </div>
         )}
@@ -59,16 +61,15 @@ export function MemberScreen({ data, userId }: RideProps & { userId: number }) {
               const count = expense.shares.length;
               const own = expense.shares.find((entry) => entry.userId === userId);
               return (
-                <tr key={expense.id}>
+                <tr key={expense.id} className={own ? undefined : 'out'}>
                   <th scope="row">
                     <b>{expenseTitle(expense)}</b>
                     <br />
                     <span className="small muted">
-                      {CATEGORIES[expense.category]}, <span className="num">{peso(expense.amountCentavos)}</span> split {count}{' '}
-                      {count === 1 ? 'way' : 'ways'}
+                      {CATEGORIES[expense.category]}, <span className="num">{peso(expense.amountCentavos)}</span> hati sa {count}
                     </span>
                   </th>
-                  <td className="num">{own ? peso(own.shareCentavos) : <span className="muted">Not included</span>}</td>
+                  <td className="num">{own ? peso(own.shareCentavos) : <span className="muted">Hindi kasama</span>}</td>
                 </tr>
               );
             })}
@@ -81,7 +82,7 @@ export function MemberScreen({ data, userId }: RideProps & { userId: number }) {
           </tfoot>
         </table>
       ) : (
-        <p>No expenses in this ride yet.</p>
+        <p>Wala pang expenses sa ride na ito.</p>
       )}
     </div>
   );

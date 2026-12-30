@@ -15,19 +15,19 @@ export function SessionExpired() {
   const unsaved = draft.current;
   return (
     <AuthShell>
-      <PageHeading title="Session ended">Your session has ended</PageHeading>
-      <p>Log in again to continue.</p>
+      <PageHeading title="Naka-log out">Na-log out ka na</PageHeading>
+      <p>Mag-log in ulit para tumuloy.</p>
       {unsaved && unsaved.lines.length > 0 && (
         <div className="notice">
           <Icon name="alert" />
           <div>
             <p>
-              <b>Not saved yet</b>
+              <b>Hindi pa na-save</b>
             </p>
             {unsaved.lines.map((line) => (
               <p key={line}>{line}</p>
             ))}
-            {unsaved.data !== undefined && <p className="small">What you typed comes back after you log in.</p>}
+            {unsaved.data !== undefined && <p className="small">Babalik ang na-type mo pagka-log in.</p>}
           </div>
         </div>
       )}
@@ -50,20 +50,20 @@ export function ClosedWhileSaving() {
 function ClosedRide({ conflict }: { conflict: Conflict }) {
   const { data, error, retry } = useResource(`closed:${conflict.rideId}`, () => api.ride(conflict.rideId));
   if (error?.status === 404) return <NotFound />;
-  if (error) return <LoadError heading="Ride" what="this ride" onRetry={retry} />;
+  if (error) return <LoadError heading="Ride" what="ride na ito" onRetry={retry} />;
   if (!data) return <Loading heading="Ride" />;
   // Read from the fresh ride, so the amount shown is the one that is really saved.
   const saved = data.expenses.find((expense) => expense.id === conflict.savedExpenseId);
-  const reopen = data.can.manage ? 'Reopen the ride' : 'Ask the payer or the creator to reopen the ride';
+  const reopen = data.can.manage ? 'I-reopen ang ride' : 'Ipa-reopen ang ride sa payer o creator';
   return (
     <div className="stack">
       <PageHeading title={MSG.closed} />
-      <p>{data.ride.name} was closed while you were saving, so your change was not saved.</p>
+      <p>Na-close ang {data.ride.name} habang nagse-save ka, kaya hindi na-save ang change mo.</p>
       <div className="notice bad">
         <Icon name="alert" />
         <div>
           <p>
-            <b>Not saved</b>
+            <b>Hindi na-save</b>
           </p>
           {conflict.lines.map((line) => (
             <p key={line}>{line}</p>
@@ -75,7 +75,7 @@ function ClosedRide({ conflict }: { conflict: Conflict }) {
           <Icon name="check" />
           <div>
             <p>
-              <b>An earlier version is saved</b>
+              <b>May naunang version na naka-save</b>
             </p>
             <p>
               {saved.description || CATEGORIES[saved.category]}: {peso(saved.amountCentavos)}
@@ -86,14 +86,14 @@ function ClosedRide({ conflict }: { conflict: Conflict }) {
       )}
       <p>
         {conflict.createdRide
-          ? `The ride was already created, so don't create it again. ${reopen}, then change it from the ride page.`
+          ? `Na-create na ang ride, kaya huwag nang gumawa ulit. ${reopen}, tapos baguhin sa ride page.`
           : saved
-            ? `Don't add it again. ${reopen}, then edit this expense.`
-            : `${reopen}, then try again.`}
+            ? `Huwag nang i-add ulit. ${reopen}, tapos i-edit ang expense.`
+            : `${reopen}, tapos try ulit.`}
       </p>
       <div>
         <AppLink to={`/ride/${conflict.rideId}`} className="btn primary">
-          Back to the ride
+          Balik sa ride
         </AppLink>
       </div>
     </div>

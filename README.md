@@ -1,8 +1,8 @@
 # Hatian
 
 Hatian records the expenses of group rides and divides them among the members who joined. It does
-not handle payments or track who has paid. Amounts are in Philippine pesos and the screens are in
-English.
+not handle payments or track who has paid. Amounts are in Philippine pesos and the screens use light
+Taglish.
 
 One Cloudflare Worker serves the React app and the JSON API, with a D1 database for data.
 
@@ -39,7 +39,7 @@ One Cloudflare Worker serves the React app and the JSON API, with a D1 database 
    ```
 
    The placeholder in the example file is too short on purpose. Setup and admin recovery refuse a
-   missing or shorter key with "That setup key is not correct." Keep `.dev.vars` out of git (it is
+   missing or shorter key with "Mali ang setup key." Keep `.dev.vars` out of git (it is
    listed in `.gitignore`).
 
 4. Create the local database tables. Confirm if asked.
@@ -92,7 +92,7 @@ folder, so choose another short folder for data you want to keep.
 
 ### First admin
 
-With an empty database, **Log in** shows **Set up the first account** (address `/setup`). Enter the
+With an empty database, **Log in** shows **I-setup ang unang account** (address `/setup`). Enter the
 setup key, a username, a display name and a password, then choose **Create admin account**. That
 account is the only admin. Setup works only while there are no users.
 
@@ -109,7 +109,7 @@ all of that user's sessions and clears a login lockout.
 
 ### Admin recovery
 
-If the admin forgets the password, choose **Admin forgot password** on **Log in** (address
+If the admin forgets the password, choose **Password recovery (admin lang)** on **Log in** (address
 `/recover`), enter the setup key and choose **Get reset link**. Choose **Copy link**, paste it
 into the address bar and set a new password. Keep the setup key somewhere safe: whoever has it
 can take over the admin account.
@@ -120,8 +120,8 @@ in a row lock that username for 15 minutes.
 ### Limit per address
 
 Log in, first-admin setup and admin recovery share one limit of 20 requests in 10 minutes for each
-address, successful ones included. After that they answer "Too many tries. Try again in 10
-minutes." The 10 minutes start with the first request. For IPv6 the limit covers the whole /64
+address, successful ones included. After that they answer "Masyadong maraming tries. Try ulit
+after 10 minutes." The 10 minutes start with the first request. For IPv6 the limit covers the whole /64
 block. Only a SHA-256 hash of the address is stored. The address comes from Cloudflare's
 `CF-Connecting-IP` header, and `npm run dev` sets it too, so the limit also applies on your own
 computer.
@@ -200,8 +200,8 @@ what the new login code needs: deploy without it and login, setup and admin reco
    your copy is deployed, watch the log with `npx wrangler tail`. Look for a PBKDF2 iteration error
    or an exceeded CPU limit.
 
-   On screen, such a failure would look like a network fault: "Couldn't save. Check your connection
-   and try again." on setup, or "Couldn't log in. Check your connection and try again." on **Log
+   On screen, such a failure would look like a network fault: "Hindi na-save. Check your connection,
+   then try ulit." on setup, or "Hindi ka naka-log in. Check your connection, then try ulit." on **Log
    in**. Check the log instead of retrying: failed login tries still count, and after five the
    username is locked for 15 minutes.
 

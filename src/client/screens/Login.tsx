@@ -32,7 +32,7 @@ export function Login() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const name = username.trim();
-    const found = { username: name ? '' : 'Enter your username.', password: password ? '' : 'Enter your password.' };
+    const found = { username: name ? '' : 'Ilagay ang username mo.', password: password ? '' : 'Ilagay ang password mo.' };
     setErrors(found);
     if (!name || !password) return focusField(name ? 'password' : 'username');
     void run({
@@ -50,7 +50,7 @@ export function Login() {
     <AuthShell>
       <div className="head">
         <PageHeading title="Log in" />
-        <p className="muted">Ride expenses, split among who joined.</p>
+        <p className="muted">Tingnan ang share mo sa ride at kung kanino ito ibabayad.</p>
       </div>
       <Flash />
       <form className="form" noValidate onSubmit={submit}>
@@ -80,14 +80,14 @@ export function Login() {
         </SaveButton>
       </form>
       <div className="section">
-        <p className="small muted">Forgot your password? Ask the admin for a reset link. New members need an invite link from the admin.</p>
+        <p className="small muted">Kung nakalimutan mo ang password, humingi ng reset link sa admin. Kung bago ka, kailangan mo ng invite link galing sa admin.</p>
         <div className="row">
           <AppLink to="/recover" className="link">
-            Admin forgot password
+            Password recovery (admin lang)
           </AppLink>
           {setupOpen && (
             <AppLink to="/setup" className="link">
-              Set up the first account
+              I-setup ang unang account
             </AppLink>
           )}
         </div>

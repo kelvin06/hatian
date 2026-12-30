@@ -17,12 +17,12 @@ describe('add expense', () => {
     await user.click(chip(/Dina Lopez/));
     expect(chip(/Andoy Reyes/).closest('label')!.textContent).toContain('₱333.34');
     expect(chip(/Bea Santos/).closest('label')!.textContent).toContain('₱333.33');
-    expect(chip(/Dina Lopez/).closest('label')!.textContent).toContain('Not included');
-    expect(screen.getByText(/1 leftover centavo goes to Andoy Reyes \(@Andoy\)\./)).toBeTruthy();
+    expect(chip(/Dina Lopez/).closest('label')!.textContent).toContain('Hindi kasama');
+    expect(screen.getByText(/May sobrang 1 centavo, mapupunta kay Andoy Reyes \(@Andoy\)\./)).toBeTruthy();
 
     await user.click(button('Save expense'));
     await heading('Baler overnight');
-    expect(screen.getByText('Expense added.', { selector: '.notice p' })).toBeTruthy();
+    expect(screen.getByText('Na-add na ang expense.', { selector: '.notice p' })).toBeTruthy();
     expect(api.sent('POST', '/rides/1/expenses')[0]!.body).toMatchObject({ amountCentavos: 100_000, memberIds: [1, 2, 3], category: 'other' });
 
     await user.click(screen.getByRole('tab', { name: 'Shares' }));
@@ -38,14 +38,14 @@ describe('add expense', () => {
     await heading('Add expense');
     await user.type(field('Amount'), '12.345');
     await user.click(button('Save expense'));
-    expect(screen.getByText('Enter an amount between ₱0.01 and ₱1,000,000.00.')).toBeTruthy();
+    expect(screen.getByText('Mag-enter ng amount mula ₱0.01 hanggang ₱1,000,000.00.')).toBeTruthy();
     expect(document.activeElement).toBe(field('Amount'));
 
     await user.clear(field('Amount'));
     await user.type(field('Amount'), '5');
     for (const name of [/Andoy/, /Bea/, /Carlo/, /Dina/]) await user.click(chip(name));
     await user.click(button('Save expense'));
-    expect(screen.getByText('Pick at least one member.')).toBeTruthy();
+    expect(screen.getByText('Pumili ng kahit isang member.')).toBeTruthy();
     expect(api.sent('POST', '/rides/1/expenses')).toHaveLength(0);
   });
 
@@ -61,7 +61,7 @@ describe('add expense', () => {
     expect((button('Saving…') as HTMLButtonElement).disabled).toBe(true);
     await user.type(field('Amount'), '{Enter}');
     release();
-    await screen.findByText("Couldn't save. Check your connection and try again.");
+    await screen.findByText("Hindi na-save. Check your connection, then try ulit.");
     expect(api.sent('POST', '/rides/1/expenses')).toHaveLength(1);
     expect(field('Amount').value).toBe('10');
     expect(document.activeElement).not.toBe(document.body);
@@ -86,7 +86,7 @@ describe('add expense', () => {
     await heading('Add expense');
     await user.type(field('Amount'), '900');
     await user.click(button('Save expense'));
-    await screen.findByText("Couldn't save. Check your connection and try again.");
+    await screen.findByText("Hindi na-save. Check your connection, then try ulit.");
     await user.click(button('Save expense'));
     await heading('Baler overnight');
 
@@ -103,7 +103,7 @@ describe('add expense', () => {
     await heading('Add expense');
     await user.type(field('Amount'), '900');
     await user.click(button('Save expense'));
-    await screen.findByText("Couldn't save. Check your connection and try again.");
+    await screen.findByText("Hindi na-save. Check your connection, then try ulit.");
     await user.clear(field('Amount'));
     await user.type(field('Amount'), '950');
     await user.click(chip(/Dina/));
@@ -157,7 +157,7 @@ describe('edit and delete', () => {
     await user.clear(field('Amount'));
     await user.type(field('Amount'), '200');
     await user.click(button('Save changes'));
-    await screen.findByText("Couldn't save. Check your connection and try again.");
+    await screen.findByText("Hindi na-save. Check your connection, then try ulit.");
     await user.clear(field('Amount'));
     await user.type(field('Amount'), '100');
     await user.click(button('Save changes'));
@@ -178,8 +178,8 @@ describe('edit and delete', () => {
     api.expenses = [];
     await user.click(button(/Delete\s*Ice/));
     await user.click(button('Delete expense'));
-    await screen.findByText('That expense was already deleted.', { selector: '.notice p' });
-    expect(screen.getByText('No expenses yet')).toBeTruthy();
+    await screen.findByText('Na-delete na pala ang expense na iyon.', { selector: '.notice p' });
+    expect(screen.getByText('Wala pang expenses')).toBeTruthy();
     expect(document.activeElement!.tagName).toBe('H1');
   });
 });
@@ -193,7 +193,7 @@ describe('focus', () => {
     await heading('Baler overnight');
     await user.click(button(/Delete\s*Ice/));
     await user.click(button('Delete expense'));
-    await screen.findByText("Couldn't save. Check your connection and try again.");
+    await screen.findByText("Hindi na-save. Check your connection, then try ulit.");
     await waitFor(() => expect(document.activeElement).toBe(button(/Delete\s*Ice/)));
   });
 });
@@ -205,11 +205,11 @@ describe('closed rides and permissions', () => {
     await user.type(field('Amount'), '1000');
     api.ride.status = 'closed';
     await user.click(button('Save expense'));
-    await heading('This ride is closed.');
+    await heading('Closed na ang ride na ito.');
     expect(location.pathname).toBe('/closed-while-saving');
     expect(screen.getByText('Other: ₱1,000.00')).toBeTruthy();
-    expect(screen.getByText(/Reopen the ride, then try again/)).toBeTruthy();
-    expect(screen.queryByText('An earlier version is saved')).toBeNull();
+    expect(screen.getByText(/I-reopen ang ride, tapos try ulit/)).toBeTruthy();
+    expect(screen.queryByText('May naunang version na naka-save')).toBeNull();
   });
 
   it('says an earlier version is saved when a lost save was edited and the ride then closed', async () => {
@@ -226,19 +226,19 @@ describe('closed rides and permissions', () => {
     await heading('Add expense');
     await user.type(field('Amount'), '10');
     await user.click(button('Save expense'));
-    await screen.findByText("Couldn't save. Check your connection and try again.");
+    await screen.findByText("Hindi na-save. Check your connection, then try ulit.");
     api.ride.status = 'closed';
     await user.clear(field('Amount'));
     await user.type(field('Amount'), '20');
     await user.click(button('Save expense'));
-    await heading('This ride is closed.');
+    await heading('Closed na ang ride na ito.');
     expect(screen.getByText('Other: ₱20.00')).toBeTruthy();
-    const saved = screen.getByText('An earlier version is saved').closest('.notice')!;
+    const saved = screen.getByText('May naunang version na naka-save').closest('.notice')!;
     expect(saved.textContent).toContain('Other: ₱10.00');
     expect(saved.textContent).toContain(
       'Shared by Andoy Reyes (@Andoy), Bea Santos (@bea_s), Carlo Dizon (@carlo.d), Dina Lopez (@dina)',
     );
-    expect(screen.getByText("Don't add it again. Reopen the ride, then edit this expense.")).toBeTruthy();
+    expect(screen.getByText("Huwag nang i-add ulit. I-reopen ang ride, tapos i-edit ang expense.")).toBeTruthy();
   });
 
   it('shows what is saved when an unanswered edit meets a closed ride', async () => {
@@ -256,13 +256,13 @@ describe('closed rides and permissions', () => {
     await user.clear(field('Amount'));
     await user.type(field('Amount'), '200');
     await user.click(button('Save changes'));
-    await screen.findByText("Couldn't save. Check your connection and try again.");
+    await screen.findByText("Hindi na-save. Check your connection, then try ulit.");
     api.ride.status = 'closed';
     await user.clear(field('Amount'));
     await user.type(field('Amount'), '300');
     await user.click(button('Save changes'));
-    await heading('This ride is closed.');
-    expect(screen.getByText('An earlier version is saved').closest('.notice')!.textContent).toContain('Other: ₱200.00');
+    await heading('Closed na ang ride na ito.');
+    expect(screen.getByText('May naunang version na naka-save').closest('.notice')!.textContent).toContain('Other: ₱200.00');
   });
 
   it('offers only Reopen on a closed ride, and only to the payer or creator', async () => {
@@ -275,7 +275,7 @@ describe('closed rides and permissions', () => {
     expect(screen.queryByRole('link', { name: 'Ride settings' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull();
     await user.click(button('Reopen ride'));
-    await screen.findByText('Ride reopened.', { selector: '.notice p' });
+    await screen.findByText('Na-reopen na ang ride.', { selector: '.notice p' });
     expect(screen.getByRole('link', { name: 'Add expense' })).toBeTruthy();
   });
 
@@ -289,9 +289,9 @@ describe('closed rides and permissions', () => {
     expect(screen.queryByRole('link', { name: /Edit/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Reopen ride' })).toBeNull();
     for (const [path, reason] of [
-      ['/ride/1/settings', 'Only the payer or the creator can change this ride.'],
-      ['/ride/1/members', 'Only the payer or the creator can change members.'],
-      [`/ride/1/edit/${other.id}`, 'You can only change expenses you added. The payer can change any of them.'],
+      ['/ride/1/settings', 'Payer o creator lang ang puwedeng mag-change ng ride na ito.'],
+      ['/ride/1/members', 'Payer o creator lang ang puwedeng mag-change ng members.'],
+      [`/ride/1/edit/${other.id}`, 'Ang mga in-add mo lang ang puwede mong baguhin. Ang payer, puwedeng baguhin lahat.'],
     ] as const) {
       history.pushState(null, '', path);
       window.dispatchEvent(new PopStateEvent('popstate'));
@@ -301,7 +301,7 @@ describe('closed rides and permissions', () => {
     history.pushState(null, '', '/admin');
     window.dispatchEvent(new PopStateEvent('popstate'));
     await heading('Not found');
-    await user.click(screen.getByRole('link', { name: 'Go to rides' }));
+    await user.click(screen.getByRole('link', { name: 'Pumunta sa rides' }));
     await heading('Rides');
   });
 
@@ -312,14 +312,14 @@ describe('closed rides and permissions', () => {
       if (call.method !== 'PATCH') return undefined;
       api.ride.createdBy = 2;
       api.ride.payerId = 2;
-      return refuse(403, 'forbidden', "You're not allowed to do that.");
+      return refuse(403, 'forbidden', "Hindi mo ito puwedeng gawin.");
     };
     await user.clear(field('Ride name'));
     await user.type(field('Ride name'), 'New name');
     await user.click(button('Save name and date'));
-    expect(await screen.findByText("You're not allowed to do that any more, so your change was not saved.")).toBeTruthy();
-    expect(await screen.findByText('Only the payer or the creator can change this ride.')).toBeTruthy();
-    expect(screen.queryByText('Ride saved.')).toBeNull();
+    expect(await screen.findByText("Hindi mo na ito puwedeng gawin, kaya hindi na-save ang change mo.")).toBeTruthy();
+    expect(await screen.findByText('Payer o creator lang ang puwedeng mag-change ng ride na ito.')).toBeTruthy();
+    expect(screen.queryByText('Na-save na ang ride.')).toBeNull();
   });
 
   it('says an edit was not saved when the payer changed meanwhile', async () => {
@@ -332,13 +332,13 @@ describe('closed rides and permissions', () => {
     api.override = (call) => {
       if (call.method !== 'PATCH') return undefined;
       api.ride.payerId = 1;
-      return refuse(403, 'forbidden', "You're not allowed to do that.");
+      return refuse(403, 'forbidden', "Hindi mo ito puwedeng gawin.");
     };
     await user.clear(field('Amount'));
     await user.type(field('Amount'), '200');
     await user.click(button('Save changes'));
-    expect(await screen.findByText("You're not allowed to do that any more, so your change was not saved.")).toBeTruthy();
-    expect(await screen.findByText('You can only change expenses you added. The payer can change any of them.')).toBeTruthy();
+    expect(await screen.findByText("Hindi mo na ito puwedeng gawin, kaya hindi na-save ang change mo.")).toBeTruthy();
+    expect(await screen.findByText('Ang mga in-add mo lang ang puwede mong baguhin. Ang payer, puwedeng baguhin lahat.')).toBeTruthy();
   });
 
   it('says nothing was saved to someone removed while adding', async () => {
@@ -351,7 +351,7 @@ describe('closed rides and permissions', () => {
     api.override = (call) => (call.method === 'POST' ? refuse(404, 'not_found', 'Not found.') : undefined);
     await user.click(button('Save expense'));
     await heading('Not found');
-    expect(screen.getByText('This is no longer available, so your change was not saved.')).toBeTruthy();
+    expect(screen.getByText('Wala na ito, kaya hindi na-save ang change mo.')).toBeTruthy();
     expect(screen.queryByText('Baler overnight')).toBeNull();
   });
 
@@ -371,7 +371,7 @@ describe('members and settings', () => {
     api.memberIds.push(5);
     await user.click(button(/Remove\s*Dina Lopez/));
     await user.click(button('Remove member'));
-    await screen.findByText('Dina Lopez (@dina) removed.', { selector: '.notice p' });
+    await screen.findByText('Na-remove si Dina Lopez (@dina).', { selector: '.notice p' });
     expect(api.sent('PUT', '/rides/1/members')[0]!.body.memberIds).toEqual([1, 2, 3, 5]);
     expect(api.memberIds).toEqual([1, 2, 3, 5]);
   });
@@ -382,7 +382,7 @@ describe('members and settings', () => {
     const { user } = openApp('/ride/1/members', api);
     await heading('Members');
     await user.click(button(/Remove\s*Dina Lopez/));
-    expect(button(/Remove\s*Dina Lopez/).closest('li')!.textContent).toContain("Can't remove: this member has expenses in this ride.");
+    expect(button(/Remove\s*Dina Lopez/).closest('li')!.textContent).toContain("Hindi puwedeng i-remove: may in-add siyang expense, o kasama siya sa hati sa ride na ito.");
     expect(document.querySelector('dialog')!.open).toBe(false);
   });
 
@@ -392,18 +392,18 @@ describe('members and settings', () => {
     await user.clear(field('Ride name'));
     await user.type(field('Ride name'), 'Baler');
     await user.click(button('Save name and date'));
-    await screen.findByText('Ride saved.', { selector: '.notice p' });
+    await screen.findByText('Na-save na ang ride.', { selector: '.notice p' });
     expect(api.sent('PATCH', '/rides/1')[0]!.body).toEqual({ name: 'Baler' });
 
     await user.click(button('Change payer'));
-    expect(screen.getByText('That member is already the payer.')).toBeTruthy();
-    await user.selectOptions(field('Who covers the costs'), '2');
+    expect(screen.getByText('Siya na ang payer.')).toBeTruthy();
+    await user.selectOptions(field('Sino ang mag-aabono?'), '2');
     await user.click(button('Change payer'));
     await user.click(within(document.querySelector('dialog')!).getByRole('button', { name: 'Change payer' }));
-    await screen.findByText('Bea Santos (@bea_s) is now the payer.', { selector: '.notice p' });
+    await screen.findByText('Si Bea Santos (@bea_s) na ang payer.', { selector: '.notice p' });
     expect(api.sent('PATCH', '/rides/1')[1]!.body).toEqual({ payerId: 2 });
     // Still the creator, so still on settings, but the payer can no longer be changed here.
-    expect(screen.getByText('Only the current payer can change the payer.')).toBeTruthy();
+    expect(screen.getByText('Current payer lang ang puwedeng magpalit ng payer.')).toBeTruthy();
     expect(document.activeElement!.tagName).toBe('H1');
   });
 
@@ -414,7 +414,7 @@ describe('members and settings', () => {
       call.path === '/rides' && api.gone ? reply({ rides: [], myTotalCentavos: 0 }) : undefined;
     await user.click(button('Delete ride'));
     await user.click(within(document.querySelector('dialog')!).getByRole('button', { name: 'Delete ride' }));
-    await screen.findByText('No rides yet');
+    await screen.findByText('Wala ka pang rides');
     expect(api.sent('DELETE', '/rides/1')).toHaveLength(1);
     expect(location.pathname).toBe('/rides');
   });
@@ -425,7 +425,7 @@ describe('members and settings', () => {
     await user.click(button('Close ride'));
     expect(api.calls.some((c) => c.method === 'PATCH')).toBe(false);
     await user.click(within(document.querySelector('dialog')!).getByRole('button', { name: 'Close ride' }));
-    await screen.findByText('Ride closed.', { selector: '.notice p' });
+    await screen.findByText('Na-close na ang ride.', { selector: '.notice p' });
     expect(api.ride.status).toBe('closed');
   });
 });
@@ -451,11 +451,11 @@ describe('loading', () => {
     let fail = true;
     api.override = (call) => (call.path === '/rides' && fail ? reply({}, 500) : undefined);
     const { user } = openApp('/rides', api);
-    await screen.findByText("Couldn't load your rides. Check your connection and try again.");
-    expect(screen.queryByText('No rides yet')).toBeNull();
+    await screen.findByText("Hindi ma-load ang rides mo. Check your connection, then try ulit.");
+    expect(screen.queryByText('Wala ka pang rides')).toBeNull();
     fail = false;
     await user.click(button('Try again'));
-    await screen.findByText('Your share of all rides, all time');
+    await screen.findByText('Total share mo sa lahat ng rides');
     await waitFor(() => expect(document.activeElement!.tagName).toBe('H1'));
   });
 });

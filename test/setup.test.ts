@@ -21,7 +21,7 @@ describe('status and setup', () => {
     const bad = account('admin', { setupToken: 'nope' });
     const before = await post('/api/setup', bad);
     expect(before.status).toBe(403);
-    expect(before.json.error).toEqual({ code: 'bad_token', message: 'That setup key is not correct.' });
+    expect(before.json.error).toEqual({ code: 'bad_token', message: 'Mali ang setup key.' });
     expect(await count('users')).toBe(0);
     await setupAdmin();
     expect((await post('/api/setup', bad)).status).toBe(403);
@@ -36,8 +36,8 @@ describe('status and setup', () => {
     expect(response.json.error.code).toBe('validation');
     expect(response.json.error.fields).toEqual({
       username: 'Username: 3-30 letters, numbers, _ or .',
-      displayName: 'Display name: 1-40 characters.',
-      password: 'Password must be at least 8 characters.',
+      displayName: 'Display name: 1 to 40 characters.',
+      password: 'Dapat at least 8 characters ang password.',
     });
     expect(await count('users')).toBe(0);
   });
@@ -86,7 +86,7 @@ describe('admin recovery', () => {
     await setupAdmin();
     const wrong = await post('/api/admin/recover', { setupToken: 'nope' });
     expect(wrong.status).toBe(403);
-    expect(wrong.json.error.message).toBe('That setup key is not correct.');
+    expect(wrong.json.error.message).toBe('Mali ang setup key.');
     expect(await count('invites')).toBe(0);
   });
 });

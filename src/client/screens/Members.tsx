@@ -12,14 +12,14 @@ const MAX_MEMBERS = 50;
 export function MembersScreen(props: RideProps) {
   const { ride, can } = props.data;
   if (!can.manage || ride.status === 'closed') {
-    return <Blocked {...props} heading="Members" reason="Only the payer or the creator can change members." />;
+    return <Blocked {...props} heading="Members" reason="Payer o creator lang ang puwedeng mag-change ng members." />;
   }
   return <MembersEditor {...props} />;
 }
 
 function MembersEditor(props: RideProps) {
   const users = useUsers();
-  if (users.error) return <LoadError heading="Ride" what="this ride" onRetry={users.retry} />;
+  if (users.error) return <LoadError heading="Ride" what="ride na ito" onRetry={users.retry} />;
   if (!users.data) return <Loading heading="Ride" />;
   return <MembersList {...props} users={users.data} />;
 }
@@ -63,7 +63,7 @@ function MembersList({ data, reload, refuse, start, users }: RideProps & { users
     }
     const yes = await confirm({
       title: `Remove ${fullName(member)}?`,
-      body: `They will no longer see ${ride.name}.`,
+      body: `Hindi na niya makikita ang ${ride.name}.`,
       ok: 'Remove member',
     });
     if (!yes) return;
@@ -72,7 +72,7 @@ function MembersList({ data, reload, refuse, start, users }: RideProps & { users
       key: String(id),
       rideId: ride.id,
       action: () => putMembers((ids) => ids.filter((other) => other !== id)),
-      done: () => saved(`${fullName(member)} removed.`, 'Member removed.'),
+      done: () => saved(`Na-remove si ${fullName(member)}.`, 'Na-remove ang member.'),
       fail: (error) => {
         if (isRefusal(error)) return refuse(error);
         setRowError({ id, text: saveMessage(error) });
@@ -94,7 +94,7 @@ function MembersList({ data, reload, refuse, start, users }: RideProps & { users
       action: () => putMembers((current) => [...new Set([...current, ...ids])]),
       done: async () => {
         setChosen(new Set());
-        await saved('Members added.', 'Members added.');
+        await saved('Na-add na ang members.', 'Na-add na ang members.');
       },
       fail: (error) => {
         if (isRefusal(error)) return refuse(error);
@@ -113,7 +113,7 @@ function MembersList({ data, reload, refuse, start, users }: RideProps & { users
       <Flash />
       <div className="tight">
         <p className="muted small">
-          {members.length} of {MAX_MEMBERS}, in join order. Leftover centavos follow this order.
+          {members.length} of {MAX_MEMBERS} members, ayon sa pagkaka-join. Ito rin ang order ng sobrang centavos.
         </p>
         <ul className="people">
           {members.map((member) => {
@@ -142,7 +142,7 @@ function MembersList({ data, reload, refuse, start, users }: RideProps & { users
       <section className="section">
         <h2>Add members</h2>
         <p className="small muted">
-          Expenses already saved stay as they are. New members join later expenses, or you can edit an expense to add them.
+          Hindi magbabago ang mga naka-save nang expense. Kasama ang new members sa mga susunod; para isama sila sa luma, i-edit ang expense.
         </p>
         {others.length ? (
           <form className="tight" onSubmit={add}>
@@ -182,7 +182,7 @@ function MembersList({ data, reload, refuse, start, users }: RideProps & { users
             </div>
           </form>
         ) : (
-          <p>Everyone in the group is already in this ride.</p>
+          <p>Nasa ride na ang lahat sa group.</p>
         )}
       </section>
     </div>

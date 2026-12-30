@@ -95,7 +95,7 @@ describe('split accuracy', () => {
     for (const amount of [0, -1, 100000001, 1.5, '100', null, true, [5], 1e300, undefined]) {
       const res = await as(a, 'POST', `/api/rides/${big}/expenses`, expenseBody(ids, { amountCentavos: amount }));
       expect([amount, res.status]).toEqual([amount, 400]);
-      expect(res.json.error.fields.amountCentavos).toBe('Enter an amount between ₱0.01 and ₱1,000,000.00.');
+      expect(res.json.error.fields.amountCentavos).toBe('Mag-enter ng amount mula ₱0.01 hanggang ₱1,000,000.00.');
       if (amount !== undefined) {
         expect((await as(a, 'PATCH', `/api/expenses/${target}`, { amountCentavos: amount })).status).toBe(400);
       }
@@ -385,7 +385,7 @@ describe('role table through HTTP', () => {
     for (const blocked of [zero!, author!]) {
       const res = await as(creator!, 'PUT', `/api/rides/${id}/members`, { memberIds: without(blocked) });
       expect([res.status, res.json.error.code]).toEqual([409, 'member_has_expenses']);
-      expect(res.json.error.message).toBe("Can't remove: this member has expenses in this ride.");
+      expect(res.json.error.message).toBe("Hindi puwedeng i-remove: may in-add siyang expense, o kasama siya sa hati sa ride na ito.");
     }
     const mixed = await as(creator!, 'PUT', `/api/rides/${id}/members`, { memberIds: [...without(free!, zero!), admin!.id] });
     expect(mixed.status).toBe(409);

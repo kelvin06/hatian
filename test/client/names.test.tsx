@@ -30,7 +30,7 @@ describe('the same display name twice', () => {
     await heading('Baler overnight');
     expect(text()).toContain(`Added by ${OTHER}.`);
     expect(text()).toContain(`Shared by ${BEA}, ${OTHER}.`);
-    expect(text()).toContain(`Your share, owed to ${BEA}`);
+    expect(text()).toContain(`You owe ${BEA}`);
 
     await user.click(screen.getByRole('tab', { name: 'Shares' }));
     expect(screen.getAllByText(`Owes ${BEA}`)).toHaveLength(3);
@@ -53,12 +53,12 @@ describe('the same display name twice', () => {
     await heading('Add expense');
     await user.type(field('Amount'), '10.02');
     // 1002 centavos among four: the first two in join order get one each.
-    expect(screen.getByText(new RegExp('2 leftover centavos go')).textContent).toContain(
-      `to Andoy Reyes (@Andoy), ${BEA}.`,
+    expect(screen.getByText(new RegExp('May 2 sobrang centavos')).textContent).toContain(
+      `tig-isa sina Andoy Reyes (@Andoy), ${BEA}.`,
     );
     api.me = null;
     await user.click(button('Save expense'));
-    await heading('Your session has ended');
+    await heading('Na-log out ka na');
     expect(text()).toContain(`Shared by Andoy Reyes (@Andoy), ${BEA}, Carlo Dizon (@carlo.d), ${OTHER}`);
   });
 
@@ -73,7 +73,7 @@ describe('the same display name twice', () => {
     await user.click(screen.getByRole('link', { name: 'Baler overnight' }));
     await user.click(await screen.findByRole('link', { name: 'Ride settings' }));
     await heading('Ride settings');
-    await user.selectOptions(field('Who covers the costs'), '4');
+    await user.selectOptions(field('Sino ang mag-aabono?'), '4');
     await user.click(button('Change payer'));
     expect(screen.getByRole('heading', { level: 2, name: `Make ${OTHER} the payer?` })).toBeTruthy();
   });
