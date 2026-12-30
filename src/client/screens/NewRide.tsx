@@ -1,6 +1,7 @@
 import { type FormEvent, useRef, useState } from 'react';
 import { api, ApiError, type Person, type Ride, type RideInput } from '../api';
-import { BackLink, ErrorText, Field, focusField, LoadError, Loading, PageHeading, SaveButton } from '../components/ui';
+import { Page, TabBar } from '../components/chrome';
+import { ErrorText, Field, focusField, LoadError, Loading, PageHeading, SaveButton } from '../components/ui';
 import { useApp, useUser } from '../context';
 import { newClientId, sameIds, useDraft, useSave, useUsers } from '../hooks';
 import { MSG, saveMessage } from '../messages';
@@ -11,9 +12,17 @@ const MAX_MEMBERS = 50;
 
 export function NewRide() {
   const users = useUsers();
-  if (users.error) return <LoadError heading="Page" what="page na ito" onRetry={users.retry} />;
-  if (!users.data) return <Loading heading="Loading" />;
-  return <NewRideForm users={users.data} />;
+  return (
+    <Page back={{ to: '/rides', label: 'Rides' }} dock={<TabBar section="new" here />}>
+      {users.error ? (
+        <LoadError heading="Page" what="page na ito" onRetry={users.retry} />
+      ) : users.data ? (
+        <NewRideForm users={users.data} />
+      ) : (
+        <Loading heading="Loading" />
+      )}
+    </Page>
+  );
 }
 
 interface RideDraft {
@@ -151,8 +160,7 @@ function NewRideForm({ users }: { users: Person[] }) {
   };
 
   return (
-    <div className="stack">
-      <BackLink to="/rides">Rides</BackLink>
+    <>
       <PageHeading title="New ride" />
       <form className="form" noValidate onSubmit={submit}>
         <Field
@@ -219,10 +227,10 @@ function NewRideForm({ users }: { users: Person[] }) {
           </ul>
         </fieldset>
         <ErrorText>{errors.form}</ErrorText>
-        <SaveButton busy={busy !== null} className="btn primary wide">
+        <SaveButton busy={busy !== null} className="btn primary wide fit">
           Create ride
         </SaveButton>
       </form>
-    </div>
+    </>
   );
 }

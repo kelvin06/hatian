@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, isSessionEnded } from './api';
 import { useApp } from './context';
+import { onReturn } from './page';
 import { navigate, usePath } from './router';
 
 export interface Resource<T> {
@@ -14,6 +15,11 @@ export interface Resource<T> {
    */
   reload: (options?: { keepIfOffline?: boolean; quiet?: boolean }) => Promise<void>;
   retry: () => void;
+  /**
+   * Newer data for figures already on screen. Any failure changes nothing, and it never takes the
+   * place of a load or reload that is still out.
+   */
+  refresh: () => Promise<void>;
 }
 
 /** One GET. Late answers for an older key or an older request are ignored. */
@@ -54,7 +60,28 @@ export function useResource<T>(key: string, load: () => Promise<T>): Resource<T>
   }, [key, reload]);
 
   const current = state.key === key ? state : undefined;
-  return { data: current?.data, error: current?.error, reload, retry };
+  const shown = current?.data !== undefined;
+
+  const refreshes = useRef(0);
+  const refresh = useCallback(async () => {
+    if (!shown) return;
+    const since = latest.current;
+    const mine = ++refreshes.current;
+    try {
+      const data = await loader.current();
+      // A reload asked for since this started has newer news.
+      if (since === latest.current && mine === refreshes.current) setState({ key, data });
+    } catch {
+      // Their next action reports it.
+    }
+  }, [key, shown]);
+
+  return { data: current?.data, error: current?.error, reload, retry, refresh };
+}
+
+/** Reads the figures again when the app is reopened or comes back into view. */
+export function useRefreshOnReturn(refresh: (() => Promise<void>) | undefined) {
+  useEffect(() => (refresh ? onReturn(() => void refresh()) : undefined), [refresh]);
 }
 
 /**

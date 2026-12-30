@@ -1,7 +1,8 @@
 import { type FormEvent, useRef, useState } from 'react';
 import { api, ApiError, type Ride } from '../api';
+import { Page, RideDock } from '../components/chrome';
 import { Icon } from '../components/Icon';
-import { BackLink, ErrorText, Field, Flash, focusField, PageHeading, SaveButton } from '../components/ui';
+import { ErrorText, Field, Flash, focusField, PageHeading, SaveButton } from '../components/ui';
 import { useApp, useUser } from '../context';
 import { isRefusal, useDraft, useSave } from '../hooks';
 import { MSG, saveMessage } from '../messages';
@@ -183,8 +184,7 @@ function Settings({ data, reload, refuse, start }: RideProps) {
   const removable = expenses.length === 0;
 
   return (
-    <div className="stack">
-      <BackLink to={`/ride/${ride.id}`}>{ride.name}</BackLink>
+    <Page back={{ to: `/ride/${ride.id}`, label: ride.name }} dock={<RideDock ride={ride} />}>
       <PageHeading title="Ride settings" />
       <Flash />
       <form className="form" noValidate onSubmit={rename}>
@@ -267,6 +267,6 @@ function Settings({ data, reload, refuse, start }: RideProps) {
           </SaveButton>
         </div>
       </section>
-    </div>
+    </Page>
   );
 }

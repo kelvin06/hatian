@@ -66,6 +66,10 @@ function LinkPending({ heading, failed, onRetry }: { heading: string; failed: bo
       ) : (
         <p role="status">Loading…</p>
       )}
+      {/* A home-screen app has no browser Back. */}
+      <AppLink to="/login" className="link">
+        Balik sa log in
+      </AppLink>
     </AuthShell>
   );
 }

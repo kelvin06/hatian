@@ -49,12 +49,24 @@ export async function listRides(db: D1Database, userId: number) {
       `SELECT r.id, r.name, r.ride_date AS date, r.status,
          (SELECT COALESCE(SUM(e.amount_centavos), 0) FROM expenses e WHERE e.ride_id = r.id) AS totalCentavos,
          (SELECT COALESCE(SUM(s.share_centavos), 0) FROM expense_shares s JOIN expenses e ON e.id = s.expense_id
-          WHERE e.ride_id = r.id AND s.user_id = ?1) AS myShareCentavos
+          WHERE e.ride_id = r.id AND s.user_id = ?1) AS myShareCentavos,
+         r.payer_id AS payerId, p.display_name AS payerName, p.username AS payerUsername
        FROM rides r JOIN ride_members m ON m.ride_id = r.id AND m.user_id = ?1
+       JOIN users p ON p.id = r.payer_id
        ORDER BY r.ride_date DESC, r.id DESC`,
     )
     .bind(userId)
-    .all<{ id: number; name: string; date: string; status: string; totalCentavos: number; myShareCentavos: number }>();
+    .all<{
+      id: number;
+      name: string;
+      date: string;
+      status: string;
+      totalCentavos: number;
+      myShareCentavos: number;
+      payerId: number;
+      payerName: string;
+      payerUsername: string;
+    }>();
   return { rides: results, myTotalCentavos: results.reduce((sum, ride) => sum + ride.myShareCentavos, 0) };
 }
 

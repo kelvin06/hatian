@@ -1,5 +1,5 @@
 /** A stand-in server holding one small group, and helpers to open the app on an address. */
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { App } from '../../src/client/App';
@@ -112,7 +112,10 @@ export class FakeApi {
       case 'GET /rides': {
         const mine = this.members().find((m) => m.userId === this.me);
         const total = this.expenses.reduce((t, e) => t + e.amountCentavos, 0);
-        const list = mine ? [{ ...this.ride, totalCentavos: total, myShareCentavos: mine.totalCentavos }] : [];
+        const { username: payerUsername, displayName: payerName } = userOf(this.ride.payerId);
+        const list = mine
+          ? [{ ...this.ride, totalCentavos: total, myShareCentavos: mine.totalCentavos, payerName, payerUsername }]
+          : [];
         return reply({ rides: list, myTotalCentavos: mine?.totalCentavos ?? 0 });
       }
       case 'POST /rides': {
@@ -202,3 +205,8 @@ export function openApp(address: string, api = new FakeApi()) {
 export const heading = (name: string | RegExp) => screen.findByRole('heading', { level: 1, name });
 export const button = (name: string | RegExp) => screen.getByRole('button', { name });
 export const field = (label: string | RegExp) => screen.getByLabelText(label) as HTMLInputElement;
+/** A link in the bottom bar. */
+export const tab = (name: string) =>
+  within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name });
+/** The Back control in the top bar. */
+export const back = (name: string) => within(document.querySelector('header')!).getByRole('link', { name });

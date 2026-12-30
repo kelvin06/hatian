@@ -19,6 +19,9 @@ export interface RideSummary {
   status: RideStatus;
   totalCentavos: number;
   myShareCentavos: number;
+  payerId: number;
+  payerName: string;
+  payerUsername: string;
 }
 
 export interface Ride {

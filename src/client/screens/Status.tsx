@@ -1,6 +1,7 @@
 /** Where a write lands when it could not happen: the session ended, or the ride was closed. */
 import { useEffect } from 'react';
 import { api } from '../api';
+import { Page, TabBar } from '../components/chrome';
 import { Icon } from '../components/Icon';
 import { AppLink, AuthShell, LoadError, Loading, NotFound, PageHeading } from '../components/ui';
 import { type Conflict, useApp } from '../context';
@@ -49,14 +50,20 @@ export function ClosedWhileSaving() {
 
 function ClosedRide({ conflict }: { conflict: Conflict }) {
   const { data, error, retry } = useResource(`closed:${conflict.rideId}`, () => api.ride(conflict.rideId));
+  const dock = <TabBar section="rides" />;
   if (error?.status === 404) return <NotFound />;
-  if (error) return <LoadError heading="Ride" what="ride na ito" onRetry={retry} />;
-  if (!data) return <Loading heading="Ride" />;
+  if (error || !data) {
+    return (
+      <Page back={{ to: '/rides', label: 'Rides' }} dock={dock}>
+        {error ? <LoadError heading="Ride" what="ride na ito" onRetry={retry} /> : <Loading heading="Ride" />}
+      </Page>
+    );
+  }
   // Read from the fresh ride, so the amount shown is the one that is really saved.
   const saved = data.expenses.find((expense) => expense.id === conflict.savedExpenseId);
   const reopen = data.can.manage ? 'I-reopen ang ride' : 'Ipa-reopen ang ride sa payer o creator';
   return (
-    <div className="stack">
+    <Page dock={dock}>
       <PageHeading title={MSG.closed} />
       <p>Na-close ang {data.ride.name} habang nagse-save ka, kaya hindi na-save ang change mo.</p>
       <div className="notice bad">
@@ -96,6 +103,6 @@ function ClosedRide({ conflict }: { conflict: Conflict }) {
           Balik sa ride
         </AppLink>
       </div>
-    </div>
+    </Page>
   );
 }

@@ -1,23 +1,13 @@
-import { type InputHTMLAttributes, type MouseEvent, type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
+import { type InputHTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import type { Link as LinkData, RideStatus } from '../api';
 import { useApp } from '../context';
 import { formatMoment } from '../money';
-import { focusHeading, navigate, screenOf, takeHeadingFocus, usePath } from '../router';
+import { useOnline } from '../online';
+import { focusHeading, screenOf, takeHeadingFocus, usePath } from '../router';
+import { AppLink, Mark, OfflineBar, Page, TabBar } from './chrome';
 import { Icon } from './Icon';
 
-/** An in-app link: a real anchor, so it can also be opened in a new tab. */
-export function AppLink({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
-  const follow = (event: MouseEvent) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    navigate(to);
-  };
-  return (
-    <a href={to} className={className} onClick={follow}>
-      {children}
-    </a>
-  );
-}
+export { AppLink };
 
 /** The one h1 of a screen. It also names the document and takes focus after a navigation. */
 export function PageHeading({ title, children }: { title: string; children?: ReactNode }) {
@@ -35,21 +25,24 @@ export function PageHeading({ title, children }: { title: string; children?: Rea
   );
 }
 
-export function BackLink({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <AppLink to={to} className="link back">
-      <Icon name="back" />
-      <span>{children}</span>
-    </AppLink>
-  );
-}
-
+/** Logged out: the mark, then the page. No bar at the bottom. */
 export function AuthShell({ children }: { children: ReactNode }) {
+  const online = useOnline();
   return (
-    <div className="auth stack">
-      <p className="brandmark">Hatian</p>
-      {children}
-    </div>
+    <>
+      <div className="topbar">
+        {!online && <OfflineBar />}
+        <div className="col">
+          <p className="brand">
+            <Mark />
+            Hatian
+          </p>
+        </div>
+      </div>
+      <main>
+        <div className="auth stack">{children}</div>
+      </main>
+    </>
   );
 }
 
@@ -196,18 +189,18 @@ export function StatusLabel({ status }: { status: RideStatus }) {
   );
 }
 
+/** Loading and LoadError are the inside of a page: the screen keeps its bars around them. */
 export function Loading({ heading }: { heading: string }) {
   return (
-    <div className="stack">
+    <>
       <PageHeading title="Loading">{heading}</PageHeading>
       <p role="status">Loading…</p>
       <div className="skel" aria-hidden="true">
-        <div className="tall" />
         <div />
         <div />
         <div />
       </div>
-    </div>
+    </>
   );
 }
 
@@ -227,10 +220,9 @@ export function RetryButton({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function LoadError({ heading, what, onRetry, back = true }: { heading: string; what: string; onRetry: () => void; back?: boolean }) {
+export function LoadError({ heading, what, onRetry }: { heading: string; what: string; onRetry: () => void }) {
   return (
-    <div className="stack">
-      {back && <BackLink to="/rides">Rides</BackLink>}
+    <>
       <PageHeading title="Couldn't load">{heading}</PageHeading>
       <div className="notice bad" role="alert">
         <Icon name="alert" />
@@ -239,13 +231,13 @@ export function LoadError({ heading, what, onRetry, back = true }: { heading: st
           <RetryButton onRetry={onRetry} />
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
 export function NotFound({ problem = '' }: { problem?: string }) {
   return (
-    <div className="stack">
+    <Page back={{ to: '/rides', label: 'Rides' }} dock={<TabBar />}>
       <PageHeading title="Not found" />
       <Problem text={problem} />
       <p>Hindi namin makita ang page na iyan. Baka na-delete na, o wala kang access.</p>
@@ -254,7 +246,7 @@ export function NotFound({ problem = '' }: { problem?: string }) {
           Pumunta sa rides
         </AppLink>
       </div>
-    </div>
+    </Page>
   );
 }
 

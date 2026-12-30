@@ -1,9 +1,16 @@
-/** The preview's single line-icon set. Icons are decoration: the words carry the meaning. */
+/** The single line-icon set. Icons are decoration: the words carry the meaning. */
 import type { ReactNode } from 'react';
 
 const PATHS = {
   back: <path d="M15 5l-7 7 7 7" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  rides: <path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01" />,
+  account: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5" />
+    </>
+  ),
   lock: (
     <>
       <rect x="5" y="11" width="14" height="9" rx="1" />
@@ -11,6 +18,8 @@ const PATHS = {
     </>
   ),
   check: <path d="M4 12.5l5 5L20 6.5" />,
+  install: <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />,
+  offline: <path d="M5 20v-3M10 20v-7M15 20v-4M20 9V5M4 4l16 16" />,
   open: (
     <>
       <rect x="5" y="11" width="14" height="9" rx="1" />

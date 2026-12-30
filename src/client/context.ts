@@ -38,6 +38,10 @@ export interface AppState {
   /** Show a message on the screen at `path`: a confirmation, or with 'alert' something that went wrong. Call after navigating there. */
   setFlash: (text: string, path?: string, tone?: 'alert') => void;
   announce: (text: string) => void;
+  /** Log out, from the Account screen. It only counts once the server agrees. */
+  logOut: () => void;
+  loggingOut: boolean;
+  logOutError: string;
   confirm: (request: ConfirmRequest) => Promise<boolean>;
   /** False once a running account check found that another tab logged in as someone else. */
   sameAccount: () => Promise<boolean>;

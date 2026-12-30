@@ -8,6 +8,8 @@ One Cloudflare Worker serves the React app and the JSON API, with a D1 database 
 
 - [Member guide](docs/member-guide.md): for riders and the admin.
 - [How costs are split](docs/how-costs-are-split.md): the rule and a worked example.
+- [Removing the service worker](docs/service-worker-removal.md): if the offline page misbehaves.
+- [Changelog](CHANGELOG.md).
 
 ## Requirements
 
@@ -88,6 +90,43 @@ folder, so choose another short folder for data you want to keep.
 | `npm run typecheck` | TypeScript checks for worker, tests and client |
 | `npm run db:migrate:local` | Apply D1 migrations to the local database |
 
+## Screens, install and offline
+
+A bottom bar holds **Rides**, **New ride** and **Account**. Inside an open ride, **Add expense** takes
+its place. See the [member guide](docs/member-guide.md).
+
+### Install to the home screen
+
+The web app manifest (`public/manifest.webmanifest`) and the icons (`public/icons/`) let a phone add
+Hatian to its home screen and open it in its own window. The `/install` screen gives the steps for
+Android and iPhone, and has an **Install** button when the browser offers one. Because the app keeps
+that offer for its own button, Chrome on Android is not expected to show its automatic install
+banner; the browser menu can still install.
+
+### Service worker
+
+`src/pwa/sw.js` is written to `/sw.js` by the build (see `vite.config.ts`) and is registered in
+production builds only, so `npm run dev` has no worker. It does one thing: when a page cannot be
+loaded, or has not started answering after 8 seconds, it shows the offline page
+(`public/offline.html`).
+
+It stores only that page, its CSS and script, and two fonts. The app's pages, scripts and styles and
+everything under `/api` are not stored. There is no offline use of rides or expenses.
+
+The cache version is a hash of the worker and of `public/`, filled in by the build. There is no
+number to change by hand. `public/_headers` sends `/sw.js` with `Cache-Control: no-cache`.
+
+To remove a worker that misbehaves, do not just revert the deploy. Follow
+[Removing the service worker](docs/service-worker-removal.md).
+
+### Fonts
+
+The app serves Barlow and Barlow Semi Condensed (latin subset) from `public/fonts/`. Copyright 2017
+The Barlow Project Authors, under the SIL Open Font License 1.1. The licence texts are
+[OFL-Barlow.txt](public/fonts/OFL-Barlow.txt) and
+[OFL-Barlow-Semi-Condensed.txt](public/fonts/OFL-Barlow-Semi-Condensed.txt); keep them with the
+fonts. The subset does not include the peso sign, so the device's own font draws it.
+
 ## Accounts
 
 ### First admin
@@ -98,8 +137,8 @@ account is the only admin. Setup works only while there are no users.
 
 ### Invites
 
-The admin chooses **Invites and resets**, then **Create invite link**, and sends the link to one
-person. There is no open sign-up. An invite link works once and expires after 7 days.
+The admin chooses **Account**, then **Invites and resets**, then **Create invite link**, and sends
+the link to one person. There is no open sign-up. An invite link works once and expires after 7 days.
 
 ### Password resets
 
@@ -134,7 +173,8 @@ counters, expired lockouts, and failed-login counts that have not changed for 24
 The app and the API send `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`,
 `Referrer-Policy`, `Strict-Transport-Security` (one year, without subdomains) and
 `Permissions-Policy`. The values are in `src/worker/security-headers.ts` for the API and in
-`public/_headers` for the static files. Change both together. The `npm run dev` server does not
+`public/_headers` for the static files. Change both together. `public/_headers` also has the
+`/sw.js` cache rule. The `npm run dev` server does not
 send them with the pages. The content policy allows only files from the app's own address, so a
 script, style or font from another site is blocked in the built app.
 
@@ -142,6 +182,10 @@ script, style or font from another site is blocked in the built app.
 
 Hatian is deployed on Cloudflare's Free plan, and setup and login work there. The individual
 commands below have not been verified one by one, so check the output of each step.
+
+The new screens, home-screen install and offline page have not been checked on a deployment. They
+add no database migration. The app and the Worker changed together (the ride list now returns the
+payer), and `npm run build` followed by `npx wrangler deploy` ships both.
 
 `wrangler.jsonc` holds the `database_id` of that deployment's `hatian` database.
 
@@ -205,6 +249,9 @@ what the new login code needs: deploy without it and login, setup and admin reco
    in**. Check the log instead of retrying: failed login tries still count, and after five the
    username is locked for 15 minutes.
 
+After deploying, check on a phone that the Rides list loads, that Hatian installs, and that opening
+it in airplane mode after an earlier visit shows **Wala kang signal**.
+
 The local build also writes a copy of `.dev.vars` into `dist/`. Do not share or upload that folder
 by hand.
 
@@ -212,7 +259,11 @@ by hand.
 
 - No payment handling, paid or unpaid status, partial payments or deposits.
 - Equal splits only. No guests: everyone in a split has an account.
-- One group. No offline use, edit history, shareable summary or install to the home screen.
+- One group. No edit history or shareable summary.
+- Installing does not add offline use. Without signal, rides cannot be viewed or saved.
+- A connection that always takes more than 8 seconds to answer keeps getting the offline page.
+- On a very short screen, for example with very large text, the top and bottom bars and the "Wala kang signal" bar
+  scroll with the page.
 - Up to 50 members in a ride. One expense is ₱0.01 to ₱1,000,000.00.
 - One admin (the first account). There are no screens to hand that role over, delete an account,
   change your own password or name, or cancel an unused invite link.
@@ -229,4 +280,6 @@ Not verified:
 - The deployed app beyond setup and login, for example invites, resets, rides, expenses and staying
   logged in after a reload.
 - The deploy commands above, one by one.
-- Safari, Firefox, real phones with on-screen keyboards and screen readers.
+- Safari, Firefox, real Android and iPhone (including on-screen keyboards, install, home-screen
+  icon, safe areas, weak signal and logging in again on iPhone) and screen readers.
+- The Chrome, Safari and Messenger menu names in the install steps.

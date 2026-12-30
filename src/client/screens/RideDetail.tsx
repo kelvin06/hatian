@@ -1,14 +1,15 @@
 /** A ride: its figures, then the Expenses and Shares tabs. */
 import { type KeyboardEvent, useState } from 'react';
 import { api, type Expense } from '../api';
+import { Page, RideDock } from '../components/chrome';
 import { Icon } from '../components/Icon';
-import { AppLink, BackLink, ErrorText, Flash, PageHeading, SaveButton, StatusLabel } from '../components/ui';
+import { AppLink, ErrorText, Flash, PageHeading, SaveButton, StatusLabel } from '../components/ui';
 import { useApp, useUser } from '../context';
 import { isRefusal, useSave } from '../hooks';
 import { CATEGORIES, saveMessage } from '../messages';
 import { formatDate, peso } from '../money';
 import { focusHeading, navigate } from '../router';
-import { ClosedNotice, expenseTitle, fullName, Handle, memberById, namesOf, type RideProps } from './ride-common';
+import { ClosedNotice, expenseTitle, fullName, Handle, LeadAmount, memberById, namesOf, type RideProps } from './ride-common';
 
 const TABS = [
   { id: 'expenses', label: 'Expenses' },
@@ -42,12 +43,12 @@ export function RideDetailScreen({ tab, ...props }: RideProps & { tab: Tab }) {
   };
 
   return (
-    <div className="stack">
-      <BackLink to="/rides">Rides</BackLink>
+    <Page back={{ to: '/rides', label: 'Rides' }} dock={<RideDock ride={ride} />}>
       <div className="head">
         <PageHeading title={ride.name} />
-        <p className="muted">
-          {formatDate(ride.date)} · <StatusLabel status={ride.status} />
+        <p className="meta-line">
+          <span>{formatDate(ride.date)}</span>
+          <StatusLabel status={ride.status} />
         </p>
         {iPay && (
           <p>
@@ -60,9 +61,9 @@ export function RideDetailScreen({ tab, ...props }: RideProps & { tab: Tab }) {
         <dl className="figures">
           {iPay ? (
             <>
-              <div className="lead">
+              <div className="lead get">
                 <dt>Makukuha mo pabalik</dt>
-                <dd>{peso(total - mine)}</dd>
+                <LeadAmount centavos={total - mine} />
               </div>
               <div>
                 <dt>Share mo</dt>
@@ -74,7 +75,7 @@ export function RideDetailScreen({ tab, ...props }: RideProps & { tab: Tab }) {
               <dt>
                 You owe <b>{payer && fullName(payer)}</b>
               </dt>
-              <dd>{peso(mine)}</dd>
+              <LeadAmount centavos={mine} />
             </div>
           )}
           <div>
@@ -83,7 +84,7 @@ export function RideDetailScreen({ tab, ...props }: RideProps & { tab: Tab }) {
           </div>
         </dl>
         <div>
-          <AppLink to={`/ride/${ride.id}/member/${me.id}`} className="btn items">
+          <AppLink to={`/ride/${ride.id}/member/${me.id}`} className="btn wide fit">
             Tingnan ang breakdown mo
           </AppLink>
         </div>
@@ -137,15 +138,7 @@ export function RideDetailScreen({ tab, ...props }: RideProps & { tab: Tab }) {
           <SharesPanel {...props} />
         </div>
       </div>
-      {open && (
-        <div className="actionbar">
-          <AppLink to={`/ride/${ride.id}/add`} className="btn primary wide">
-            <Icon name="plus" />
-            Add expense
-          </AppLink>
-        </div>
-      )}
-    </div>
+    </Page>
   );
 }
 

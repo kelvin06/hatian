@@ -14,13 +14,15 @@ You need an invite link from the admin. A link works once and expires after 7 da
 4. Enter a **Password**: 8 to 128 characters. Tick **Show password** to check what you typed.
 5. Choose **Create account**. You are now logged in.
 
+To keep Hatian on your phone's home screen, see [Install on your phone](#install-on-your-phone).
+
 If you see "Hindi na valid ang link na ito. Humingi ng bago sa admin.", ask the admin for a new
 link.
 
 ## Log in and log out
 
-On **Log in**, enter your username and password and choose **Log in**. To leave, choose **Log out**
-at the top of the screen. You stay logged in for up to 30 days.
+On **Log in**, enter your username and password and choose **Log in**. To leave, choose **Account**
+on the bottom bar, then **Log out**. You stay logged in for up to 30 days.
 
 ### Wrong password and lockout
 
@@ -42,17 +44,43 @@ stops working. Resetting logs you out everywhere and ends a lockout.
 There is no screen for changing your password, username or display name yourself. A password
 changes through a reset link. Usernames and display names cannot be changed.
 
+## Getting around
+
+The bar at the bottom of the screen has three buttons:
+
+- **Rides**: your list of rides.
+- **New ride**: create a ride.
+- **Account**: your name and @username, **Install app** (not shown in the installed app),
+  **Log out** and, for the admin, **Invites and resets**.
+
+Inside an open ride, **Add expense** takes the place of this bar, and the screens for adding or
+editing an expense show only their save button there. To go back, use the button at the
+top of the screen. It is named after the screen it goes to, for example **Rides** or the ride's
+name. On a very short screen, for example with very large text, the bars scroll with the page, so scroll to reach
+them.
+
 ## Rides
 
-The **Rides** screen lists the rides you are a member of, newest ride date first. It shows **Share
-mo** of each ride, the **Ride total**, whether the ride is **Open** or **Closed**, and your share
-of all rides. You do not see rides you are not in.
+The **Rides** screen lists the rides you are a member of, newest ride date first. You do not see
+rides you are not in.
+
+At the top is **Total share mo sa lahat ng rides**, with the note "Hindi ito balance. Hatian does
+not track bayad."
+
+Each ride shows its name, date, whether it is **Open** or **Closed**, and the **Ride total**, then:
+
+- If someone else is the payer: **Share mo** (your share) and **Payer:** with that person's name and
+  @username.
+- If you are the payer: **Ikaw ang payer.** and **Share ng iba** (the ride total minus your own
+  share). Your own **Share mo** is shown beside the ride total.
+
+None of these amounts says whether anyone has paid.
 
 ### Create a ride
 
 Anyone who is logged in can do this.
 
-1. Choose **New ride**.
+1. Choose **New ride** on the bottom bar.
 2. Enter a **Ride name** (up to 60 characters) and a **Date**.
 3. Choose the **Payer**, the person who covers the costs. It starts as you. After the ride is
    created, only the payer can hand this to someone else.
@@ -83,14 +111,15 @@ On a closed ride, members can only look. The creator or payer can reopen it.
 
 ### Add an expense
 
-1. Open the ride and choose **Add expense**.
+1. Open the ride and choose **Add expense** at the bottom of the screen.
 2. Enter the **Amount** in pesos, from ₱0.01 to ₱1,000,000.00, with up to 2 decimals. Commas for
    thousands are fine, for example `1,500.00`.
 3. Choose a **Category**: Transient, Food, Liquor, Transport or Other. It starts as Other.
 4. Optionally add a **Description** (up to 80 characters).
 5. Under **Sino ang kasama sa hati?**, everyone is ticked. Untick anyone who should not pay for it.
    At least one member must stay ticked. The payer may be unticked.
-6. Check each person's share, which updates as you type, and choose **Save expense**.
+6. Check each person's share, which updates as you type, and choose **Save expense**, which stays
+   at the bottom of the screen.
 
 ### Edit or delete an expense
 
@@ -144,6 +173,53 @@ Choose **Ride settings** on an open ride.
 
 To reopen a closed ride, open it and choose **Reopen ride**.
 
+## Install on your phone
+
+You can put Hatian on your home screen and open it like an app. It still needs signal. The same
+steps are in the app: choose **I-install sa phone** on **Log in**, or **Account**, then **Install
+app**. If your browser offers it, that screen also has an **Install** button.
+
+Opened the link from Messenger or another app? Open Hatian in Chrome or Safari first (in that app's
+menu, choose "Open in browser"). You cannot install from inside another app.
+
+The menu and button names in this section have not been checked on a real phone, and they can differ between
+versions.
+
+### Android (Chrome)
+
+1. Open Hatian in Chrome.
+2. Tap the **⋮** menu at the top right.
+3. Tap **Add to Home screen** or **Install app**.
+4. Tap **Install** to confirm.
+
+### iPhone (Safari)
+
+1. Open Hatian in Safari.
+2. Tap **Share** (the square with an arrow pointing up). If you do not see it, tap the **...** button
+   first.
+3. Scroll, then tap **Add to Home Screen**.
+4. Tap **Add**. If you see **Open as Web App**, leave it on.
+
+On iPhone, you may need to log in again in the installed app.
+
+## Without signal
+
+Hatian needs an internet connection to show or save your rides. No rides or amounts are kept on
+your phone for offline use, and nothing is saved to be sent later.
+
+- **The signal drops while Hatian is open:** a bar at the top says **Wala kang signal**. It goes
+  away when your phone is connected again. Stay on the screen; do not reload. With very large text,
+  the bar can scroll out of view.
+- **A screen cannot load while Hatian is open:** you see a message such as "Hindi ma-load ang rides
+  mo. Check your connection, then try ulit." Choose **Try again**.
+- **You open or reload Hatian with no signal, or the page takes more than 8 seconds to start
+  loading:** you see a **Wala kang signal** page. Choose **Try again** once you have signal. This page
+  appears only if your browser has saved it during an earlier visit with signal. Otherwise you see the
+  browser's own error.
+
+When you come back to Hatian after using another app, the ride list, a ride and a member's items are
+read again. Forms you are filling in are not reloaded.
+
 ## If something does not save
 
 - "Hindi na-save. Check your connection, then try ulit.": your connection dropped. Stay on the screen
@@ -152,15 +228,13 @@ To reopen a closed ride, open it and choose **Reopen ride**.
 - **Closed na ang ride na ito**: someone closed it while you were working. Ask the creator or payer to
   reopen it.
 
-Hatian needs an internet connection. It does not work offline.
-
 ## Admin tasks
 
 The admin is the first account. The admin invites people and resets passwords, but cannot see a
 ride without being a member of it. (An admin could get into an account by resetting its password, so
 choose an admin the group trusts.)
 
-Choose **Invites and resets** at the top of the screen.
+Choose **Account** on the bottom bar, then **Invites and resets**.
 
 ### Invite a new member
 

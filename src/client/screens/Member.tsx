@@ -1,9 +1,10 @@
 /** One member's items, including the ones they are not part of. */
-import { BackLink, NotFound, PageHeading } from '../components/ui';
+import { Page, RideDock } from '../components/chrome';
+import { NotFound, PageHeading } from '../components/ui';
 import { useUser } from '../context';
 import { CATEGORIES } from '../messages';
 import { peso } from '../money';
-import { expenseTitle, fullName, Handle, memberById, type RideProps } from './ride-common';
+import { expenseTitle, fullName, Handle, LeadAmount, memberById, type RideProps } from './ride-common';
 
 export function MemberScreen({ data, userId }: RideProps & { userId: number }) {
   const me = useUser();
@@ -15,8 +16,7 @@ export function MemberScreen({ data, userId }: RideProps & { userId: number }) {
   const payer = memberById(members, ride.payerId);
 
   return (
-    <div className="stack">
-      <BackLink to={`/ride/${ride.id}/shares`}>{ride.name}</BackLink>
+    <Page back={{ to: `/ride/${ride.id}/shares`, label: ride.name }} dock={<RideDock ride={ride} />}>
       <div className="head">
         <PageHeading title={`${fullName(member)}: items`}>
           {member.displayName}
@@ -29,9 +29,9 @@ export function MemberScreen({ data, userId }: RideProps & { userId: number }) {
       <dl className="figures">
         {userId === ride.payerId ? (
           <>
-            <div className="lead">
+            <div className="lead get">
               <dt>Payer. Makukuha pabalik</dt>
-              <dd>{peso(total - share)}</dd>
+              <LeadAmount centavos={total - share} />
             </div>
             <div>
               <dt>Share sa ride na ito</dt>
@@ -43,7 +43,7 @@ export function MemberScreen({ data, userId }: RideProps & { userId: number }) {
             <dt>
               Owes <b>{payer && fullName(payer)}</b>
             </dt>
-            <dd>{peso(share)}</dd>
+            <LeadAmount centavos={share} />
           </div>
         )}
       </dl>
@@ -84,6 +84,6 @@ export function MemberScreen({ data, userId }: RideProps & { userId: number }) {
       ) : (
         <p>Wala pang expenses sa ride na ito.</p>
       )}
-    </div>
+    </Page>
   );
 }
