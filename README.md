@@ -1,0 +1,177 @@
+# Hatian
+
+Hatian records the expenses of group rides and divides them among the members who joined. It does
+not handle payments or track who has paid. Amounts are in Philippine pesos and the screens are in
+English.
+
+One Cloudflare Worker serves the React app and the JSON API, with a D1 database for data.
+
+- [Member guide](docs/member-guide.md): for riders and the admin.
+- [How costs are split](docs/how-costs-are-split.md): the rule and a worked example.
+
+## Requirements
+
+- Node.js 22.22.2 or later on the 22 line, 24.15.0 or later on the 24 line, or 26 and above. These
+  come from the installed tools (the screen test environment is the strictest). Tried with Node
+  26.12.0 and npm 11.20.0.
+- npm.
+- A Cloudflare account, only for deploying.
+
+## Local setup
+
+1. Install the packages.
+
+   ```sh
+   npm install
+   ```
+
+2. Create the local secrets file.
+
+   ```sh
+   cp .dev.vars.example .dev.vars
+   ```
+
+3. In `.dev.vars`, set `SETUP_TOKEN` to your own random value of at least 32 characters. One way to
+   make one:
+
+   ```sh
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+   The placeholder in the example file is too short on purpose. Setup and admin recovery refuse a
+   missing or shorter key with "That setup key is not correct." Keep `.dev.vars` out of git (it is
+   listed in `.gitignore`).
+
+4. Create the local database tables. Confirm if asked.
+
+   ```sh
+   npm run db:migrate:local
+   ```
+
+   Run this again after pulling a new file into `migrations/`.
+
+5. Start the app.
+
+   ```sh
+   npm run dev
+   ```
+
+   Open the address Vite prints. Use `localhost`: the session cookie is marked `Secure`, so logging
+   in over a plain `http` network address is not expected to work.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | App and API on a local dev server |
+| `npm run build` | Production build into `dist/` |
+| `npm test` | API tests in the local Workers runtime with a local D1, and screen tests in a simulated browser |
+| `npm run typecheck` | TypeScript checks for worker, tests and client |
+| `npm run db:migrate:local` | Apply D1 migrations to the local database |
+
+## Accounts
+
+### First admin
+
+With an empty database, **Log in** shows **Set up the first account** (address `/setup`). Enter the
+setup key, a username, a display name and a password, then choose **Create admin account**. That
+account is the only admin. Setup works only while there are no users.
+
+### Invites
+
+The admin chooses **Invites and resets**, then **Create invite link**, and sends the link to one
+person. There is no open sign-up. An invite link works once and expires after 7 days.
+
+### Password resets
+
+On the same screen, the admin picks a user and chooses **Create reset link**. The link works once
+and expires after 7 days. A new reset link cancels that person's older unused ones. Using it ends
+all of that user's sessions and clears a login lockout.
+
+### Admin recovery
+
+If the admin forgets the password, choose **Admin forgot password** on **Log in** (address
+`/recover`), enter the setup key and choose **Get reset link**. Choose **Copy link**, paste it
+into the address bar and set a new password. Keep the setup key somewhere safe: whoever has it
+can take over the admin account.
+
+Five wrong setup keys in a row lock setup and admin recovery for 15 minutes. Five wrong passwords
+in a row lock that username for 15 minutes.
+
+## Deploy to Cloudflare (UNTESTED)
+
+> **These steps have not been run.** Nothing has been deployed yet. They are based on the project
+> configuration, a local build and the Wrangler command help. Check the output of each step.
+
+1. Log in to Cloudflare.
+
+   ```sh
+   npx wrangler login
+   ```
+
+2. Create the database.
+
+   ```sh
+   npx wrangler d1 create hatian
+   ```
+
+3. Copy the `database_id` it prints into `wrangler.jsonc`, replacing the all-zero placeholder. If
+   Wrangler offers to add the entry for you, keep a single entry with `"binding": "DB"`.
+
+   Changing the id also gives you a new, empty local database. Run `npm run db:migrate:local`
+   again before `npm run dev`; earlier local test data will not appear.
+4. Create the tables in the remote database.
+
+   ```sh
+   npx wrangler d1 migrations apply hatian --remote
+   ```
+
+5. Build, then deploy. Build after step 3, because the build copies the configuration into `dist/`.
+
+   ```sh
+   npm run build
+   npx wrangler deploy
+   ```
+
+6. Set the setup key as a Worker secret. Use a new random value of at least 32
+   characters (the command in Local setup makes one), not your local one. Paste it when asked.
+
+   ```sh
+   npx wrangler secret put SETUP_TOKEN
+   ```
+
+   Setup is refused until this secret exists.
+
+7. **Check setup and login on the deployed address.** Create the first admin straight away, log out,
+   log in again and reload the page.
+
+   Passwords are hashed with PBKDF2-SHA256, 100,000 iterations. Whether a deployed Worker accepts
+   this is **not yet verified**: the local runtime does not enforce a limit. If setup or login fails
+   only when deployed, watch the log with `npx wrangler tail` and look for a PBKDF2 iteration error.
+   The value is `PBKDF2_ITERATIONS` in `src/worker/crypto.ts`.
+
+   On screen, such a failure would look like a network fault: "Couldn't save. Check your connection
+   and try again." on setup, or "Couldn't log in. Check your connection and try again." on **Log
+   in**. Check the log instead of retrying: failed login tries still count, and after five the
+   username is locked for 15 minutes.
+
+The local build also writes a copy of `.dev.vars` into `dist/`. Do not share or upload that folder
+by hand.
+
+## Known limits
+
+- No payment handling, paid or unpaid status, partial payments or deposits.
+- Equal splits only. No guests: everyone in a split has an account.
+- One group. No offline use, edit history, shareable summary or install to the home screen.
+- Up to 50 members in a ride. One expense is ₱0.01 to ₱1,000,000.00.
+- One admin (the first account). There are no screens to hand that role over, delete an account,
+  change your own password or name, or cancel an unused invite link.
+- The admin can reset any account's password, and so could get into that person's rides.
+- Anyone who can open the app and knows a username can lock it for 15 minutes with wrong passwords.
+  The same applies to setup and admin recovery with wrong setup keys.
+- Any logged-in member can see every account's username and display name, to pick ride members.
+
+Not verified:
+
+- The deployed app: remote D1, the PBKDF2 limit and the session cookie over HTTPS on a real domain.
+- Safari, Firefox, real phones with on-screen keyboards and screen readers.
