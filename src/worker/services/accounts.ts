@@ -106,8 +106,9 @@ async function reserveAttempt(db: D1Database, username: string): Promise<void> {
   const now = new Date();
   const row = await db
     .prepare(
-      `INSERT INTO login_attempts (username, failures, locked_until) VALUES (?1, 1, NULL)
+      `INSERT INTO login_attempts (username, failures, locked_until, updated_at) VALUES (?1, 1, NULL, ?2)
        ON CONFLICT (username) DO UPDATE SET
+         updated_at = ?2,
          failures = CASE WHEN locked_until <= ?2 THEN 1 ELSE failures + 1 END,
          locked_until = CASE
            WHEN locked_until <= ?2 THEN NULL

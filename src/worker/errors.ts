@@ -32,4 +32,5 @@ export const errors = {
   changedMeanwhile: () => new ApiError(409, 'conflict', 'This was changed by someone else. Try again.'),
   linkInvalid: () => new ApiError(410, 'link_invalid', 'This link is no longer valid. Ask the admin for a new one.'),
   locked: () => new ApiError(429, 'locked', 'Too many tries. Try again in 15 minutes.'),
+  rateLimited: () => new ApiError(429, 'rate_limited', 'Too many tries. Try again in 10 minutes.'),
 };

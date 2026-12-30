@@ -10,6 +10,8 @@ export interface Options {
   cookie?: string;
   /** null sends no Origin header. */
   origin?: string | null;
+  /** Sent as CF-Connecting-IP, which Cloudflare adds in production. */
+  ip?: string;
 }
 
 export async function call(method: string, path: string, options: Options = {}) {
@@ -17,6 +19,7 @@ export async function call(method: string, path: string, options: Options = {}) 
   const origin = options.origin === undefined ? ORIGIN : options.origin;
   if (origin !== null) headers.set('Origin', origin);
   if (options.cookie) headers.set('Cookie', options.cookie);
+  if (options.ip !== undefined) headers.set('CF-Connecting-IP', options.ip);
   const body = options.raw ?? (options.body === undefined ? undefined : JSON.stringify(options.body));
   if (body !== undefined) headers.set('Content-Type', 'application/json');
   const response = await (exports as unknown as { default: Fetcher }).default.fetch(ORIGIN + path, {
