@@ -12,7 +12,7 @@
       "binding": "DB",
       "database_name": "hatian",
       // The remote D1 database "hatian".
-      "database_id": "955bd294-133f-43a2-8dce-8807d7680dc6",
+      "database_id": "6bedeb66-6b95-4f4a-87b8-ca0287b38ab5",
       "migrations_dir": "migrations"
     }
   ]
