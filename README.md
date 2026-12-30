@@ -13,7 +13,7 @@ One Cloudflare Worker serves the React app and the JSON API, with a D1 database 
 
 - Node.js 22.22.2 or later on the 22 line, 24.15.0 or later on the 24 line, or 26 and above. These
   come from the installed tools (the screen test environment is the strictest). Tried with Node
-  26.12.0 and npm 11.20.0.
+  26.12.0 and npm 11.20.0 on Windows 11.
 - npm.
 - A Cloudflare account, only for deploying.
 
@@ -59,6 +59,23 @@ One Cloudflare Worker serves the React app and the JSON API, with a D1 database 
    Open the address Vite prints. Use `localhost`: the session cookie is marked `Secure`, so logging
    in over a plain `http` network address is not expected to work.
 
+### Keep local data in another folder (Windows)
+
+Windows limits paths to 260 characters, and the local database file can exceed that when the project
+sits in a deeply nested folder. Set `HATIAN_STATE_DIR` to a short folder to keep the local data
+there instead. In PowerShell, use these in place of steps 4 and 5, all in the same window:
+
+```powershell
+$env:HATIAN_STATE_DIR = "$env:TEMP\hatian-state"
+npm run db:migrate:local -- --persist-to $env:HATIAN_STATE_DIR
+npm run dev
+```
+
+The dev server reads the variable (see `vite.config.ts`). The migration command does not, so it needs
+the same folder in `--persist-to` every time, or the two will not share a database. Stop the dev
+server before migrating. In a new window, set the variable again. Windows may clean out the temporary
+folder, so choose another short folder for data you want to keep.
+
 ## Commands
 
 | Command | What it does |
@@ -98,10 +115,17 @@ can take over the admin account.
 Five wrong setup keys in a row lock setup and admin recovery for 15 minutes. Five wrong passwords
 in a row lock that username for 15 minutes.
 
-## Deploy to Cloudflare (UNTESTED)
+## Deploy to Cloudflare
 
-> **These steps have not been run.** Nothing has been deployed yet. They are based on the project
-> configuration, a local build and the Wrangler command help. Check the output of each step.
+Hatian is deployed on Cloudflare's Free plan, and setup and login work there. The individual
+commands below have not been verified one by one, so check the output of each step.
+
+`wrangler.jsonc` holds the `database_id` of that deployment's `hatian` database.
+
+- **Updating that deployment:** the database and the setup key secret already exist. Do not create a
+  second database. Log in (step 1), apply any new migrations (step 4), then build and deploy
+  (step 5).
+- **Deploying your own copy** to your own Cloudflare account: follow every step.
 
 1. Log in to Cloudflare.
 
@@ -109,13 +133,13 @@ in a row lock that username for 15 minutes.
    npx wrangler login
    ```
 
-2. Create the database.
+2. Create the database. Only for your own copy.
 
    ```sh
    npx wrangler d1 create hatian
    ```
 
-3. Copy the `database_id` it prints into `wrangler.jsonc`, replacing the all-zero placeholder. If
+3. Copy the `database_id` it prints into `wrangler.jsonc`, replacing the one that is there. If
    Wrangler offers to add the entry for you, keep a single entry with `"binding": "DB"`.
 
    Changing the id also gives you a new, empty local database. Run `npm run db:migrate:local`
@@ -145,10 +169,10 @@ in a row lock that username for 15 minutes.
 7. **Check setup and login on the deployed address.** Create the first admin straight away, log out,
    log in again and reload the page.
 
-   Passwords are hashed with PBKDF2-SHA256, 100,000 iterations. Whether a deployed Worker accepts
-   this is **not yet verified**: the local runtime does not enforce a limit. If setup or login fails
-   only when deployed, watch the log with `npx wrangler tail` and look for a PBKDF2 iteration error.
-   The value is `PBKDF2_ITERATIONS` in `src/worker/crypto.ts`.
+   Passwords are hashed with PBKDF2-SHA256, 100,000 iterations (`PBKDF2_ITERATIONS` in
+   `src/worker/crypto.ts`). Setup and login work on the Free plan deployment. If they fail only when
+   your copy is deployed, watch the log with `npx wrangler tail`. Look for a PBKDF2 iteration error
+   or an exceeded CPU limit.
 
    On screen, such a failure would look like a network fault: "Couldn't save. Check your connection
    and try again." on setup, or "Couldn't log in. Check your connection and try again." on **Log
@@ -173,5 +197,7 @@ by hand.
 
 Not verified:
 
-- The deployed app: remote D1, the PBKDF2 limit and the session cookie over HTTPS on a real domain.
+- The deployed app beyond setup and login, for example invites, resets, rides, expenses and staying
+  logged in after a reload.
+- The deploy commands above, one by one.
 - Safari, Firefox, real phones with on-screen keyboards and screen readers.
