@@ -22,7 +22,7 @@ export function Setup() {
   const head = (
     <div className="head">
       <PageHeading title="First-admin setup" />
-      {status.data?.setupAvailable && !done && <p className="muted">This first account becomes the admin, who invites everyone else.</p>}
+      {status.data?.setupAvailable && !done && <p className="muted">Ang unang account na ito ang magiging admin na mag-i-invite sa iba.</p>}
     </div>
   );
 
@@ -34,7 +34,7 @@ export function Setup() {
           <div className="notice bad" role="alert">
             <Icon name="alert" />
             <div>
-              <p>Couldn't check the setup. Check your connection and try again.</p>
+              <p>Hindi ma-check ang setup. Check your connection, then try ulit.</p>
               <RetryButton onRetry={status.retry} />
             </div>
           </div>
@@ -52,11 +52,11 @@ export function Setup() {
         <div className="notice">
           <Icon name="alert" />
           <div>
-            <p>Setup is already done. Log in instead.</p>
+            <p>Tapos na ang setup. Mag-log in na lang.</p>
           </div>
         </div>
         <AppLink to="/login" className="btn primary">
-          Go to log in
+          Pumunta sa log in
         </AppLink>
       </AuthShell>
     );
@@ -70,7 +70,7 @@ export function Setup() {
     if (!account) return;
     void run({
       action: () => api.setup(key, account),
-      done: (user) => signIn(user, `Account created. You are logged in as @${user.username}.`),
+      done: (user) => signIn(user, `Ready na ang account mo. Naka-log in ka as @${user.username}.`),
       fail: (error) => {
         if (hasCode(error, 'setup_done')) return setDone(true);
         if (hasCode(error, 'bad_token')) {
@@ -89,7 +89,7 @@ export function Setup() {
         <Field
           id="key"
           label="Setup key"
-          hint="The secret set on the server."
+          hint="Secret key na naka-set sa server."
           type="password"
           autoComplete="off"
           value={key}
@@ -103,7 +103,7 @@ export function Setup() {
         </SaveButton>
       </form>
       <AppLink to="/login" className="link">
-        Back to log in
+        Balik sa log in
       </AppLink>
     </AuthShell>
   );
@@ -138,13 +138,13 @@ export function Recover() {
     <AuthShell>
       <div className="head">
         <PageHeading title="Admin password recovery" />
-        <p className="muted">Only for the admin. Members ask the admin for a reset link.</p>
+        <p className="muted">Para sa admin lang. Members, humingi ng reset link sa admin.</p>
       </div>
       <form className="form" noValidate onSubmit={submit}>
         <Field
           id="key"
           label="Setup key"
-          hint="The same secret used for first-admin setup."
+          hint="Parehong secret key na ginamit sa first-admin setup."
           type="password"
           autoComplete="off"
           value={key}
@@ -159,7 +159,7 @@ export function Recover() {
       <div aria-live="polite">{link && <LinkBox id="rec-url" label="Reset link for the admin account" link={link} />}</div>
       <AppLink to="/login" className="link">
         <Icon name="back" />
-        Back to log in
+        Balik sa log in
       </AppLink>
     </AuthShell>
   );

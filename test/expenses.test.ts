@@ -27,7 +27,7 @@ describe('add', () => {
   it('validates and writes nothing on 400', async () => {
     const f = await makeRide();
     const ids = [f.payer.id];
-    const amount = 'Enter an amount between ₱0.01 and ₱1,000,000.00.';
+    const amount = 'Mag-enter ng amount mula ₱0.01 hanggang ₱1,000,000.00.';
     const cases: [Record<string, unknown>, string, string?][] = [
       [{ amountCentavos: 0 }, 'amountCentavos', amount],
       [{ amountCentavos: -1 }, 'amountCentavos', amount],
@@ -37,7 +37,7 @@ describe('add', () => {
       [{ description: 'd'.repeat(81) }, 'description'],
       [{ description: 5 }, 'description'],
       [{ category: 'beer' }, 'category'],
-      [{ memberIds: [] }, 'memberIds', 'Pick at least one member.'],
+      [{ memberIds: [] }, 'memberIds', 'Pumili ng kahit isang member.'],
       [{ memberIds: [f.outsider.id] }, 'memberIds'],
       [{ memberIds: [f.payer.id, 999] }, 'memberIds'],
       [{ clientId: '' }, 'clientId'],

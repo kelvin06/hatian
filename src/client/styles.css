@@ -18,6 +18,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-padding: 16px 0 96px; }
+/* The sticky bar grows when it carries an error: keep a focused field clear of it. */
+html:has(.actionbar .err > span) { scroll-padding-bottom: 152px; }
 body { margin: 0; font: 400 1rem/1.5 var(--text); color: var(--ink); background: var(--paper); overflow-wrap: break-word; }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.15; margin: 0; }
 h1 { font-size: 1.875rem; }
@@ -36,7 +38,6 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .muted { color: var(--muted); }
 .small { font-size: .875rem; }
 .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.big { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 2rem; line-height: 1.1; }
 
 /* buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--edge); background: var(--paper); color: var(--ink); font: 600 1rem/1.25 var(--text); text-decoration: none; cursor: pointer; transition: background-color .15s ease-out, border-color .15s ease-out; }
@@ -125,7 +126,9 @@ main { width: 100%; max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; }
 .status svg { width: 16px; height: 16px; }
 
 /* history */
-.total-band { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; }
+.total-band { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 4px; }
+.total-band .sum { font: 700 1.25rem/1.25 var(--display); }
+.total-band .note { flex-basis: 100%; }
 .rides { list-style: none; margin: 0; padding: 0; }
 .rides li { border-bottom: 1px solid var(--line); }
 .rides a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 14px 4px; color: var(--ink); text-decoration: none; }
@@ -139,7 +142,10 @@ main { width: 100%; max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; }
 .figures div { display: flex; flex-direction: column; }
 .figures dt { font-size: .875rem; color: var(--muted); }
 .figures dd { margin: 0; font: 700 1.375rem/1.2 var(--display); font-variant-numeric: tabular-nums; }
-.figures div.lead dd { font-size: 2rem; color: var(--accent); }
+.figures div.lead dt { font-size: 1rem; color: var(--ink); }
+.figures div.lead dt b { font-weight: 800; }
+/* Capped by the screen width so the amount stays in view at 200% text. */
+.figures div.lead dd { font-size: min(2.75rem, 14vw); line-height: 1.05; color: var(--accent); }
 .tabs { display: flex; border-bottom: 1px solid var(--edge); }
 .tabs button { flex: 1; min-height: 48px; background: none; border: 0; border-bottom: 4px solid transparent; font: 600 1rem var(--text); color: var(--muted); cursor: pointer; }
 .tabs button:hover { color: var(--ink); background: var(--wash); }
@@ -150,6 +156,8 @@ main { width: 100%; max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; }
 .expenses .amt { font: 700 1.25rem/1.3 var(--display); text-align: right; }
 .expenses .meta { grid-column: 2 / -1; font-size: .875rem; color: var(--muted); }
 .expenses .acts { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-left: -10px; }
+.expenses .btn.plain.danger { color: var(--muted); }
+.expenses .btn.plain.danger:hover, .expenses .btn.plain.danger:focus-visible { color: var(--danger); }
 .actionbar { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--line); padding: 12px 0; }
 
 table { width: 100%; border-collapse: collapse; }
@@ -158,10 +166,22 @@ th, td { text-align: left; vertical-align: top; padding: 10px 0; border-bottom: 
 thead th { font-size: .8125rem; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--edge); padding-block: 6px; }
 th:last-child, td:last-child { text-align: right; padding-left: 12px; width: 1%; white-space: nowrap; }
 tfoot th, tfoot td { font-weight: 800; border-bottom: 2px solid var(--ink); }
-.byexp { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
-.byexp td, .byexp th { padding-block: 6px; }
-.byexp caption { font: 700 1.0625rem/1.3 var(--display); padding-bottom: 6px; border-bottom: 1px solid var(--edge); }
-.byexp caption span { float: right; margin-left: 12px; }
+.xlist { border-top: 1px solid var(--edge); }
+.xp { border-bottom: 1px solid var(--edge); }
+.xp summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding-block: 8px; cursor: pointer; list-style: none; font: 700 1.0625rem/1.3 var(--display); }
+.xp summary::-webkit-details-marker { display: none; }
+.xp summary .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.xp summary svg { transform: rotate(180deg); }
+.xp[open] summary svg { transform: rotate(-90deg); }
+.xp td, .xp th { padding-block: 6px; }
+.xp tr:last-child > * { border-bottom: 0; }
+
+/* your row in the shares tables */
+tr.me { background: var(--accent-wash); }
+tr.me > th { box-shadow: inset 4px 0 0 var(--accent); }
+.panel-shares th:first-child { padding-left: 12px; }
+.panel-shares th:last-child, .panel-shares td:last-child, .panel-shares .xp summary { padding-right: 8px; }
+tr.out th, tr.out th b { color: var(--muted); font-weight: 400; }
 
 .people { list-style: none; margin: 0; padding: 0; }
 .people li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -182,7 +202,8 @@ dialog .row { justify-content: flex-end; margin-top: 20px; }
 
 /* app additions */
 .show { min-height: 44px; font-weight: 400; }
-.actions { margin-top: 8px; }
+.btn.items { width: 100%; }
+.form > .actionbar { display: grid; gap: 8px; }
 .panel-shares { padding-top: 16px; }
 .share-cell { padding-top: 20px; }
 .appbar > .err { flex-basis: 100%; }
@@ -198,5 +219,6 @@ dialog .row { justify-content: flex-end; margin-top: 20px; }
   main { padding: 24px 24px 64px; }
   .appbar { padding-inline: 24px; }
   .actionbar .btn.wide { width: auto; }
+  .btn.items { width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

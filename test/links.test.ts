@@ -15,7 +15,7 @@ import {
 } from './helpers';
 
 const INVALID = {
-  error: { code: 'link_invalid', message: 'This link is no longer valid. Ask the admin for a new one.' },
+  error: { code: 'link_invalid', message: 'Hindi na valid ang link na ito. Humingi ng bago sa admin.' },
 };
 
 const expire = () => env.DB.prepare('UPDATE invites SET expires_at = ?').bind(past()).run();

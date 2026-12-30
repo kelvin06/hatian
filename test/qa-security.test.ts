@@ -27,7 +27,7 @@ describe('QA: origin and body limits', () => {
       body,
     });
     expect(response.status).toBe(400);
-    expect(((await response.json()) as { error: { message: string } }).error.message).toBe('The request is too large.');
+    expect(((await response.json()) as { error: { message: string } }).error.message).toBe('Masyadong malaki ang ipinadala.');
   });
 });
 

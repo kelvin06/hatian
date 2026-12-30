@@ -5,8 +5,8 @@ import { count, get, past, PASSWORD, post, registerMember, setupAdmin } from './
 
 const logIn = (username: string, password = PASSWORD) => post('/api/login', { username, password });
 const wrong = (username: string) => logIn(username, 'wrong-password');
-const BAD = { error: { code: 'bad_credentials', message: 'Wrong username or password.' } };
-const LOCKED = { error: { code: 'locked', message: 'Too many tries. Try again in 15 minutes.' } };
+const BAD = { error: { code: 'bad_credentials', message: 'Mali ang username o password.' } };
+const LOCKED = { error: { code: 'locked', message: 'Masyadong maraming tries. Try ulit after 15 minutes.' } };
 
 describe('login, logout, me', () => {
   it('logs in with any letter case', async () => {

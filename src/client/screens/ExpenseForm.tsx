@@ -18,7 +18,7 @@ export function ExpenseScreen({ expenseId, ...props }: RideProps & { expenseId: 
   const heading = expense ? 'Edit expense' : 'Add expense';
   if (ride.status === 'closed') return <Blocked {...props} heading={heading} reason="" />;
   if (expense && !expense.canEdit) {
-    return <Blocked {...props} heading={heading} reason="You can only change expenses you added. The payer can change any of them." />;
+    return <Blocked {...props} heading={heading} reason="Ang mga in-add mo lang ang puwede mong baguhin. Ang payer, puwedeng baguhin lahat." />;
   }
   return <ExpenseForm {...props} expense={expense} />;
 }
@@ -85,12 +85,13 @@ function ExpenseForm({ data, reload, refuse, start, expense }: RideProps & { exp
   );
 
   let summary = '';
-  if (picked.length && !centavos) summary = `Shared by ${picked.length}. Enter an amount to see each share.`;
+  if (picked.length && !centavos) summary = `Shared by ${picked.length}. Ilagay ang amount para makita ang share ng bawat isa.`;
   if (picked.length && centavos) {
     const rest = centavos % picked.length;
-    summary = picked.length === 1 ? `${peso(centavos)}, all to 1 member.` : `${peso(centavos)} split ${picked.length} ways.`;
+    summary = picked.length === 1 ? `${peso(centavos)}, sa 1 member lang.` : `${peso(centavos)}, hati sa ${picked.length}.`;
     if (rest) {
-      summary += ` ${rest} leftover ${rest === 1 ? 'centavo goes' : 'centavos go, one each,'} to ${namesOf(members, picked.slice(0, rest))}.`;
+      const names = namesOf(members, picked.slice(0, rest));
+      summary += rest === 1 ? ` May sobrang 1 centavo, mapupunta kay ${names}.` : ` May ${rest} sobrang centavos, tig-isa sina ${names}.`;
     }
   }
 
@@ -136,7 +137,7 @@ function ExpenseForm({ data, reload, refuse, start, expense }: RideProps & { exp
         return api.updateExpense(saved.id, input);
       },
       done: () => {
-        const message = expense ? 'Changes saved.' : 'Expense added.';
+        const message = expense ? 'Na-save ang changes.' : 'Na-add na ang expense.';
         navigate(`/ride/${ride.id}`);
         setFlash(message, `/ride/${ride.id}`);
         announce(message);
@@ -229,7 +230,7 @@ function ExpenseForm({ data, reload, refuse, start, expense }: RideProps & { exp
           <ErrorText id="desc-err">{errors.description}</ErrorText>
         </div>
         <fieldset aria-describedby="members-err">
-          <legend>Who shares this expense</legend>
+          <legend>Sino ang kasama sa hati?</legend>
           <div className="chips">
             {members.map((member) => {
               const included = ticked.has(member.userId);
@@ -250,7 +251,7 @@ function ExpenseForm({ data, reload, refuse, start, expense }: RideProps & { exp
                     <Handle username={member.username} />
                   </span>
                   <span className={included ? 'share num' : 'share num out'}>
-                    {!included ? 'Not included' : share === undefined ? '–' : peso(share)}
+                    {!included ? 'Hindi kasama' : share === undefined ? '–' : peso(share)}
                   </span>
                 </label>
               );
@@ -262,10 +263,12 @@ function ExpenseForm({ data, reload, refuse, start, expense }: RideProps & { exp
         <span className="sr" aria-live="polite">
           {spoken}
         </span>
-        <ErrorText>{errors.form}</ErrorText>
-        <SaveButton busy={busy !== null} className="btn primary wide">
-          {expense ? 'Save changes' : 'Save expense'}
-        </SaveButton>
+        <div className="actionbar">
+          <ErrorText>{errors.form}</ErrorText>
+          <SaveButton busy={busy !== null} className="btn primary wide">
+            {expense ? 'Save changes' : 'Save expense'}
+          </SaveButton>
+        </div>
       </form>
     </div>
   );

@@ -72,7 +72,7 @@ describe('errors', () => {
     expect(checkRide(3, null, { type: 'view' })?.status).toBe(404);
     expect(checkRide(1, ride, { type: 'close' })?.status).toBe(403);
     expect(checkRide(3, ride, { type: 'close' })?.status).toBe(409);
-    expect(() => authorize(3, ride, { type: 'addExpense' })).toThrow('This ride is closed.');
+    expect(() => authorize(3, ride, { type: 'addExpense' })).toThrow('Closed na ang ride na ito.');
     expect(() => authorize(3, ride, { type: 'view' })).not.toThrow();
   });
 });

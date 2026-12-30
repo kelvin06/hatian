@@ -30,7 +30,7 @@ export function RideRoute({ rideId, view }: { rideId: number; view: RideView }) 
   );
 
   if (error?.status === 404) return <NotFound problem={problem} />;
-  if (error) return <LoadError heading="Ride" what="this ride" onRetry={retry} />;
+  if (error) return <LoadError heading="Ride" what="ride na ito" onRetry={retry} />;
   if (!data) return <Loading heading="Ride" />;
 
   const props = { data, reload, refuse, start };

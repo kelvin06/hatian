@@ -27,7 +27,7 @@ function DeadLink({ heading }: { heading: string }) {
         </div>
       </div>
       <AppLink to="/login" className="btn">
-        Back to log in
+        Balik sa log in
       </AppLink>
     </AuthShell>
   );
@@ -59,7 +59,7 @@ function LinkPending({ heading, failed, onRetry }: { heading: string; failed: bo
         <div className="notice bad" role="alert">
           <Icon name="alert" />
           <div>
-            <p>Couldn't check this link. Check your connection and try again.</p>
+            <p>Hindi ma-check ang link. Check your connection, then try ulit.</p>
             <RetryButton onRetry={onRetry} />
           </div>
         </div>
@@ -85,7 +85,7 @@ export function Register({ token }: { token: string }) {
     if (!account) return;
     void run({
       action: () => api.register(token, account),
-      done: (user) => signIn(user, `Account created. You are logged in as @${user.username}.`),
+      done: (user) => signIn(user, `Ready na ang account mo. Naka-log in ka as @${user.username}.`),
       fail: (error) => (isDead(error) ? link.markDead() : form.fail(error)),
     });
   };
@@ -94,7 +94,7 @@ export function Register({ token }: { token: string }) {
     <AuthShell>
       <div className="head">
         <PageHeading title="Join Hatian" />
-        <p className="muted">You have an invite. Make your account.</p>
+        <p className="muted">May invite ka. Gumawa na ng account.</p>
       </div>
       <form className="form" noValidate onSubmit={submit}>
         <AccountFields form={form} />
@@ -104,7 +104,7 @@ export function Register({ token }: { token: string }) {
         </SaveButton>
       </form>
       <AppLink to="/login" className="link">
-        I already have an account
+        May account na ako
       </AppLink>
     </AuthShell>
   );
@@ -135,7 +135,7 @@ export function ResetPassword({ token }: { token: string }) {
       done: () => {
         if (draft.current && draft.current.username.toLowerCase() !== username.toLowerCase()) draft.current = null;
         loginName.current = username;
-        signOut('/login', `Password changed. Log in as @${username}.`);
+        signOut('/login', `Napalitan na ang password. Mag-log in as @${username}.`);
       },
       fail: (error) => {
         if (isDead(error)) return link.markDead();
@@ -167,7 +167,7 @@ export function ResetPassword({ token }: { token: string }) {
         </SaveButton>
       </form>
       <AppLink to="/login" className="link">
-        Back to log in
+        Balik sa log in
       </AppLink>
     </AuthShell>
   );

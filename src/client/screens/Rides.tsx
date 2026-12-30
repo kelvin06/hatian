@@ -6,14 +6,14 @@ import { formatDate, peso } from '../money';
 
 export function Rides() {
   const { data, error, retry } = useResource('rides', api.rides);
-  if (error) return <LoadError heading="Rides" what="your rides" onRetry={retry} back={false} />;
+  if (error) return <LoadError heading="Rides" what="rides mo" onRetry={retry} back={false} />;
   if (!data) return <Loading heading="Rides" />;
 
   return (
     <div className="stack">
       <div className="row between">
         <PageHeading title="Rides" />
-        <AppLink to="/new" className="btn primary">
+        <AppLink to="/new" className="btn">
           <Icon name="plus" />
           New ride
         </AppLink>
@@ -22,8 +22,9 @@ export function Rides() {
       {data.rides.length ? (
         <>
           <div className="total-band">
-            <p className="muted small">Your share of all rides, all time</p>
-            <p className="big">{peso(data.myTotalCentavos)}</p>
+            <p className="muted small">Total share mo sa lahat ng rides</p>
+            <p className="sum num">{peso(data.myTotalCentavos)}</p>
+            <p className="note muted small">Hindi ito balance. Hatian does not track bayad.</p>
           </div>
           <ul className="rides">
             {data.rides.map((ride) => (
@@ -31,7 +32,7 @@ export function Rides() {
                 <AppLink to={`/ride/${ride.id}`}>
                   <span className="title">{ride.name}</span>
                   <span className="mine">
-                    <span className="muted small">Your share</span>
+                    <span className="muted small">Share mo</span>
                     <b className="num">{peso(ride.myShareCentavos)}</b>
                   </span>
                   <span className="small muted">
@@ -46,11 +47,11 @@ export function Rides() {
         </>
       ) : (
         <div className="section">
-          <h2>No rides yet</h2>
-          <p>Create a ride, pick who joined, then add what was spent. Each member's share is worked out for you.</p>
+          <h2>Wala ka pang rides</h2>
+          <p>Kung may sinamahan kang ride, magpa-add sa payer o creator. Puwede ka ring gumawa ng ride, piliin ang mga sumama, at i-add ang gastos. Si Hatian ang magko-compute ng shares.</p>
           <div>
-            <AppLink to="/new" className="btn">
-              Create the first ride
+            <AppLink to="/new" className="btn primary">
+              Gumawa ng ride
             </AppLink>
           </div>
         </div>

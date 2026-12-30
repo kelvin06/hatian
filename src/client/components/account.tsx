@@ -70,7 +70,7 @@ export function AccountFields({ form }: { form: ReturnType<typeof useAccountForm
       <Field
         id="display"
         label="Display name"
-        hint="The name others see, up to 40 characters."
+        hint="Ito ang pangalang makikita ng iba, up to 40 characters."
         type="text"
         autoComplete="name"
         maxLength={40}

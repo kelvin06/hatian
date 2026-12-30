@@ -13,7 +13,7 @@ import {
 
 const IP = '203.0.113.7';
 const ROUTES = ['/api/login', '/api/setup', '/api/admin/recover'];
-const MESSAGE = 'Too many tries. Try again in 10 minutes.';
+const MESSAGE = 'Masyadong maraming tries. Try ulit after 10 minutes.';
 
 const run = (sql: string, ...values: unknown[]) => env.DB.prepare(sql).bind(...values).run();
 const all = async (sql: string) => (await env.DB.prepare(sql).all()).results;

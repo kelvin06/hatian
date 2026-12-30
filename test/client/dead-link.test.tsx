@@ -27,7 +27,7 @@ describe('a link that dies on submit', () => {
       await user.type(await screen.findByLabelText('New password'), 'long-enough');
     }
     await user.click(button(submit));
-    await screen.findByText('This link is no longer valid. Ask the admin for a new one.');
+    await screen.findByText('Hindi na valid ang link na ito. Humingi ng bago sa admin.');
     await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: title })));
   });
 });

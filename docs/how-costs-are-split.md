@@ -10,7 +10,7 @@ records and divides costs. It does not handle money and does not track who has p
 - Someone who is not ticked pays nothing for that expense.
 - Your share of the ride is the sum of your shares of all its expenses.
 - If you are not the payer, your share is what you owe the payer.
-- The payer "gets back" the ride total minus the payer's own share.
+- The payer's "makukuha pabalik" is the ride total minus the payer's own share.
 
 ## Worked example
 
@@ -21,7 +21,7 @@ payer. Dina does not drink, so she is not ticked for the liquor.
 |---|---|---|---|---|---|
 | Transient | ₱4,000.00 | ₱1,000.00 | ₱1,000.00 | ₱1,000.00 | ₱1,000.00 |
 | Food | ₱1,500.00 | ₱375.00 | ₱375.00 | ₱375.00 | ₱375.00 |
-| Liquor | ₱1,000.00 | ₱333.34 | ₱333.33 | ₱333.33 | Not included |
+| Liquor | ₱1,000.00 | ₱333.34 | ₱333.33 | ₱333.33 | Hindi kasama |
 | **Total** | **₱6,500.00** | **₱1,708.34** | **₱1,708.33** | **₱1,708.33** | **₱1,375.00** |
 
 Result:

@@ -9,7 +9,7 @@ import { fullName } from './ride-common';
 
 export function Admin() {
   const users = useUsers();
-  if (users.error) return <LoadError heading="Page" what="this page" onRetry={users.retry} />;
+  if (users.error) return <LoadError heading="Page" what="page na ito" onRetry={users.retry} />;
   if (!users.data) return <Loading heading="Loading" />;
   return <Links users={users.data} onPickUser={users.refresh} />;
 }
@@ -31,7 +31,7 @@ function Links({ users, onPickUser }: { users: Person[]; onPickUser: () => void 
       action: api.createInvite,
       done: (link) => {
         setInvite(link);
-        announce('Invite link created.');
+        announce('Ready na ang invite link.');
       },
       fail: (error) => setErrors({ invite: saveMessage(error) }),
       lines: ['Create invite link'],
@@ -41,14 +41,14 @@ function Links({ users, onPickUser }: { users: Person[]; onPickUser: () => void 
   const createReset = (event: FormEvent) => {
     event.preventDefault();
     const user = users.find((entry) => String(entry.id) === userId);
-    setErrors({ who: user ? '' : 'Choose who needs the reset link.' });
+    setErrors({ who: user ? '' : 'Piliin kung kanino ang reset link.' });
     if (!user) return focusField('who');
     void run({
       key: 'reset',
       action: () => api.createReset(user.id),
       done: (link) => {
         setReset({ link, user });
-        announce('Reset link created.');
+        announce('Ready na ang reset link.');
       },
       fail: (error) => {
         // Here a 404 means the account, not the page.
@@ -66,7 +66,7 @@ function Links({ users, onPickUser }: { users: Person[]; onPickUser: () => void 
       <PageHeading title="Invites and resets" />
       <section className="section">
         <h2>Invite a new member</h2>
-        <p>Send the link to one person. They choose their own username and password.</p>
+        <p>I-send ang link sa isang tao lang. Siya ang pipili ng username at password niya.</p>
         <ErrorText>{errors.invite}</ErrorText>
         <div>
           <SaveButton type="button" className="btn primary" busy={busy === 'invite'} disabled={busy !== null} onClick={createInvite}>
@@ -78,7 +78,7 @@ function Links({ users, onPickUser }: { users: Person[]; onPickUser: () => void 
       <section className="section">
         <h2>Reset a password</h2>
         <form className="tight" noValidate onSubmit={createReset}>
-          <label htmlFor="who">User</label>
+          <label htmlFor="who">Member</label>
           <select
             id="who"
             aria-describedby="who-err"
@@ -87,7 +87,7 @@ function Links({ users, onPickUser }: { users: Person[]; onPickUser: () => void 
             onChange={(event) => setUserId(event.target.value)}
             onFocus={onPickUser}
           >
-            <option value="">Choose a user</option>
+            <option value="">Pumili ng member</option>
             {users.map((user) => (
               <option key={user.id} value={user.id}>
                 {user.displayName} (@{user.username})
@@ -106,7 +106,7 @@ function Links({ users, onPickUser }: { users: Person[]; onPickUser: () => void 
           <LinkBox
             id="res-url"
             label={`Reset link for ${fullName(reset.user)}`}
-            note="Older unused reset links for this person no longer work."
+            note="Hindi na gagana ang mga lumang unused reset link niya."
             link={reset.link}
           />
         )}

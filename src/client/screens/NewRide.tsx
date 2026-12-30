@@ -11,7 +11,7 @@ const MAX_MEMBERS = 50;
 
 export function NewRide() {
   const users = useUsers();
-  if (users.error) return <LoadError heading="Page" what="this page" onRetry={users.retry} />;
+  if (users.error) return <LoadError heading="Page" what="page na ito" onRetry={users.retry} />;
   if (!users.data) return <Loading heading="Loading" />;
   return <NewRideForm users={users.data} />;
 }
@@ -54,13 +54,13 @@ async function bringUpToDate(saved: Ride, sent: RideInput, earlier: RideInput[],
   if (!sameIds(current, wanted)) {
     // The server keeps the current creator and payer whatever is sent, and they count to the limit.
     if (new Set([...wanted, saved.payerId]).size > MAX_MEMBERS) {
-      left = `the members, because a ride can have at most ${MAX_MEMBERS} members`;
+      left = `members, dahil hanggang ${MAX_MEMBERS} lang sa isang ride`;
     } else {
       try {
         await api.setMembers(saved.id, wanted);
       } catch (error) {
         if (!(error instanceof ApiError && error.code === 'member_has_expenses')) throw error;
-        left = 'the members, because someone to be removed already has expenses';
+        left = 'members, dahil may expenses na ang isa sa tatanggalin';
       }
     }
   }
@@ -68,11 +68,11 @@ async function bringUpToDate(saved: Ride, sent: RideInput, earlier: RideInput[],
   if (!payer) return left;
   if (saved.payerId !== me) {
     const stays = users.find((user) => user.id === saved.payerId);
-    const refused = `the payer, because only ${stays ? fullName(stays) : 'the current payer'} can change it now`;
+    const refused = `payer, dahil ${stays ? `si ${fullName(stays)}` : 'ang current payer'} lang ang puwedeng magpalit nito ngayon`;
     return left ? `${left}; ${refused}` : refused;
   }
   // The new payer may be one of the members who could not be added.
-  if (left) return `the payer and ${left}`;
+  if (left) return `payer at ${left}`;
   await api.updateRide(saved.id, { payerId: sent.payerId });
   return '';
 }
@@ -130,7 +130,7 @@ function NewRideForm({ users }: { users: Person[] }) {
         return { ride, left: await bringUpToDate(ride, input, earlier, me.id, users) };
       },
       done: ({ ride, left }) => {
-        const message = left ? `Ride created, but these were not changed: ${left}.` : 'Ride created.';
+        const message = left ? `Na-create ang ride, pero hindi nabago ang: ${left}.` : 'Na-create na ang ride.';
         navigate(`/ride/${ride.id}`);
         setFlash(message, `/ride/${ride.id}`, left ? 'alert' : undefined);
         announce(message);
@@ -170,7 +170,7 @@ function NewRideForm({ users }: { users: Person[] }) {
         <div className="field">
           <label htmlFor="payer">Payer</label>
           <span className="hint" id="payer-hint">
-            The payer covers all costs of the ride. Only the payer can hand this to someone else later.
+            Ang payer ang mag-aabono sa lahat ng gastos ng ride. Siya lang ang puwedeng magpasa nito sa iba later.
           </span>
           <select
             id="payer"
@@ -188,7 +188,7 @@ function NewRideForm({ users }: { users: Person[] }) {
           <ErrorText id="payer-err">{errors.payer}</ErrorText>
         </div>
         <fieldset>
-          <legend>Who joined</legend>
+          <legend>Sino ang sumama?</legend>
           <p className="hint" role="status">
             {joined.length} selected (up to {MAX_MEMBERS})
           </p>

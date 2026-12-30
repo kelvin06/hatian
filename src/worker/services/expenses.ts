@@ -63,7 +63,7 @@ async function includedMembers(db: D1Database, rideId: number, memberIds: number
   return results.length === memberIds.length ? results : null;
 }
 
-const notInRide = () => errors.validation({ memberIds: 'Pick only members of this ride.' });
+const notInRide = () => errors.validation({ memberIds: 'Members lang ng ride na ito ang puwedeng piliin.' });
 
 /** SQL condition: every member in the JSON parameter is still in the ride at the same position. */
 const sameMembers = (rideId: string, members: string) =>
